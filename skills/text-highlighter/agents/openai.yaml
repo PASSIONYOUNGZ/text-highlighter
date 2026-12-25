@@ -1,0 +1,4 @@
+interface:
+  display_name: "划取高亮 · Text Highlighter"
+  short_description: "Add bilingual highlights and notes to HTML · 网页划取高亮与笔记"
+  default_prompt: "Use $text-highlighter to add highlights and notes to this HTML reading page."

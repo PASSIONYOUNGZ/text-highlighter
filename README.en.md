@@ -1,0 +1,36 @@
+# Text Highlighter
+
+[中文](README.md) · [MIT](LICENSE) · [1.0.0](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.0)
+
+Select text, pick a color and save a thought. Return to a passage using the colored margin marks or the searchable list for that page.
+
+![A highlighted passage with a note](docs/english.png)
+
+## On the web
+
+Enable a userscript manager with GM storage such as Violentmonkey. Allow it to run on the sites you use. [Install the userscript](https://raw.githubusercontent.com/PASSIONYOUNGZ/text-highlighter/main/dist/text-highlighter.user.js) or import the full file into the manager. Install only one copy. Refresh the article and select a passage.
+
+Use the bottom corner button or **Alt + Shift + H** to browse in reading order, search quotes and notes, filter stars, and jump to a passage. Click a highlight to change its color or edit its note. Save an empty note to keep just the highlight. Ctrl / Cmd + Enter saves and Esc closes. The UI follows your browser language. Use **中文 / EN** to switch.
+
+## In AI-generated HTML
+
+Tell your agent:
+
+> Install the text-highlighter skill from https://github.com/PASSIONYOUNGZ/text-highlighter/tree/main/skills/text-highlighter
+
+Alternatively, download the [Skill ZIP](dist/text-highlighter-skill.zip) or run `npx skills add PASSIONYOUNGZ/text-highlighter --skill text-highlighter`.
+
+Then ask “Use $text-highlighter to turn my article into a single offline HTML page with highlights and notes.” Readers can open the [English demo](dist/try-en.html) or [Chinese demo](dist/try.html) locally without a userscript. The page language is independent of the controls.
+
+## Restoring notes
+
+- The userscript saves by URL in the script manager. It ignores common tracking parameters and ordinary section fragments, while preserving other parameters and common hash routes. Embedded pages use browser storage keyed by document ID. These stores are separate. Embedded controls take precedence.
+- Restoration checks the quote and nearby text. If content changes or is still loading, check **Unplaced**. Load the section or choose **Reattach**, select the replacement and click **Attach here**.
+- Back up the page to JSON. Import merges new entries into the same page and keeps existing IDs. Export MD creates a Markdown reading list. Embedded pages can save an annotated HTML copy. Back up before moving files or clearing browser data.
+- The tool provides no telemetry, uploads or cloud service. Quotes, nearby context and notes are stored in plain text. Use trusted pages and inspect copies before sharing. Pages can observe interactions and same-origin scripts can access embedded storage.
+
+Use a modern browser with the CSS Custom Highlight API and selectable HTML. Editors, frames, closed components, native PDF viewers and image text are outside the supported scope. Site restrictions, content security policies, major revisions and storage limits may affect results. Watch for storage warnings when editing in multiple tabs.
+
+## Development
+
+Run `python tools/build.py` with Python 3.9+ to build both demos, the userscript and Skill ZIP from the [shared runtime](skills/text-highlighter/assets/highlighter.js). See [tests](docs/testing.md).
