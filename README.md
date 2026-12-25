@@ -1,10 +1,14 @@
 # 划取高亮 · Text Highlighter
 
-[English](README.en.md) · [MIT](LICENSE) · [1.0.2](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.2)
+[English](README.en.md) · [MIT](LICENSE) · [1.0.3](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.3)
 
 划选一句话，挑一种颜色，记下当时的想法。下次打开同一页，从右侧彩色刻度或标注清单回到那句话。
 
 ![划取高亮的标注与笔记清单](docs/overview.png)
+
+写过笔记的段落会多一条暖橙色下划线，间距和粗细随字号、行高调整。清空笔记后，橙线消失，原来的高亮保留。
+
+![跨行笔记的暖橙色下划线](docs/underline.png)
 
 ## 常用颜色和星标
 

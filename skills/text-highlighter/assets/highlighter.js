@@ -1,4 +1,4 @@
-// 划取高亮 · Text Highlighter v1.0.2 | MIT | PASSIONYOUNGZ
+// 划取高亮 · Text Highlighter v1.0.3 | MIT | PASSIONYOUNGZ
 // Shared runtime for generated reading pages and the userscript.
 (() => {
   'use strict';
@@ -207,7 +207,11 @@
     const colors={...ink};
     for(const m of marks) if (isHex(m.color)) colors[colorId(m.color)]=m.color;
     const rules=Object.entries(colors).map(([c,v])=>'::highlight(txhl-'+c+'){background:'+v+';color:'+foreground(v)+'}').join('\n')+
-      '::highlight(txhl-note){text-decoration:underline solid currentColor 2px}::highlight(txhl-focus){background:#153f35;color:white}';
+      // Scale with the text and leave less room below the baseline on tightly set pages.
+      '::highlight(txhl-note){text-decoration:underline solid #f27218 2px;'+
+      'text-underline-offset:.26em;text-underline-offset:clamp(.15em,calc(.42lh - .27em),min(.36em,9px));'+
+      'text-decoration-thickness:clamp(1px,calc(.24lh - .21em),2px);text-decoration-skip-ink:auto}'+
+      '::highlight(txhl-focus){background:#153f35;color:white}';
     if (sheet.textContent!==rules) sheet.textContent=rules;
     const next=Object.keys(colors).filter(c=>c.startsWith('rgb-'));
     if (native) for(const c of customNames) if(!colors[c]) CSS.highlights.delete('txhl-'+c);
