@@ -9,7 +9,7 @@
 ## 网页版
 
 1. 在浏览器中启用支持 GM 存储的用户脚本管理器，例如 Violentmonkey。确保管理器可以在目标网站运行。
-2. [安装划取高亮](https://raw.githubusercontent.com/PASSIONYOUNGZ/text-highlighter/main/dist/text-highlighter.user.js)。如果浏览器显示源码，可以将整个文件导入管理器并保存。只安装一份即可。
+2. 在 [Greasy Fork 安装划取高亮](https://greasyfork.org/zh-CN/scripts/612856)，或将 [GitHub 版本](https://raw.githubusercontent.com/PASSIONYOUNGZ/text-highlighter/main/dist/text-highlighter.user.js) 导入管理器并保存。只安装一份即可。
 3. 刷新文章，选中文字。点色块高亮，点「写笔记」添加想法。点击已有高亮能换色、修改或删除。编辑时清空笔记再保存会保留高亮。
 
 右下角的数字是当前页标注数。按 **Alt + Shift + H** 打开清单，按原文顺序浏览、搜索摘录和笔记，或筛选星标。点击摘录即可定位。点 **EN / 中文** 切换语言。编辑时用 Ctrl / Cmd + Enter 保存。Esc 关闭工具。
@@ -20,13 +20,13 @@
 
 > 请从 https://github.com/PASSIONYOUNGZ/text-highlighter/tree/main/skills/text-highlighter 安装 text-highlighter Skill。
 
-也可以用 [Skill ZIP](dist/text-highlighter-skill.zip) 或在支持 skills CLI 的环境运行以下命令。
+也可以用 [Skill ZIP](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/latest/download/text-highlighter-skill.zip) 或在支持 skills CLI 的环境运行以下命令。
 
 ```sh
 npx skills add PASSIONYOUNGZ/text-highlighter --skill text-highlighter
 ```
 
-安装后说「用 $text-highlighter 把这篇文章做成可离线划取、记笔记的单文件 HTML」。读者无需安装脚本。下载[中文试读](dist/try.html)或[英文试读](dist/try-en.html)后，用现代浏览器打开。工具界面默认跟随浏览器语言，试读正文语言独立。
+安装后说「用 $text-highlighter 把这篇文章做成可离线划取、记笔记的单文件 HTML」。读者无需安装脚本。下载[中文试读](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/latest/download/try.html)或[英文试读](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/latest/download/try-en.html)后，用现代浏览器打开。工具界面默认跟随浏览器语言，试读正文语言独立。
 
 ## 找回笔记
 

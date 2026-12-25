@@ -8,19 +8,19 @@ Select text, pick a color and save a thought. Return to a passage using the colo
 
 ## On the web
 
-Enable a userscript manager with GM storage such as Violentmonkey. Allow it to run on the sites you use. [Install the userscript](https://raw.githubusercontent.com/PASSIONYOUNGZ/text-highlighter/main/dist/text-highlighter.user.js) or import the full file into the manager. Install only one copy. Refresh the article and select a passage.
+Enable a userscript manager with GM storage such as Violentmonkey. Allow it to run on the sites you use. [Install on Greasy Fork](https://greasyfork.org/en/scripts/612856) or import the [GitHub build](https://raw.githubusercontent.com/PASSIONYOUNGZ/text-highlighter/main/dist/text-highlighter.user.js) into the manager. Install only one copy. Refresh the article and select a passage.
 
 Use the bottom corner button or **Alt + Shift + H** to browse in reading order, search quotes and notes, filter stars, and jump to a passage. Click a highlight to change its color or edit its note. Save an empty note to keep just the highlight. Ctrl / Cmd + Enter saves and Esc closes. The UI follows your browser language. Use **中文 / EN** to switch.
 
 ## In AI-generated HTML
 
-Tell your agent:
+Send the following request to your agent.
 
 > Install the text-highlighter skill from https://github.com/PASSIONYOUNGZ/text-highlighter/tree/main/skills/text-highlighter
 
-Alternatively, download the [Skill ZIP](dist/text-highlighter-skill.zip) or run `npx skills add PASSIONYOUNGZ/text-highlighter --skill text-highlighter`.
+Alternatively, download the [Skill ZIP](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/latest/download/text-highlighter-skill.zip) or run `npx skills add PASSIONYOUNGZ/text-highlighter --skill text-highlighter`.
 
-Then ask “Use $text-highlighter to turn my article into a single offline HTML page with highlights and notes.” Readers can open the [English demo](dist/try-en.html) or [Chinese demo](dist/try.html) locally without a userscript. The page language is independent of the controls.
+Then ask “Use $text-highlighter to turn my article into a single offline HTML page with highlights and notes.” Readers can open the [English demo](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/latest/download/try-en.html) or [Chinese demo](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/latest/download/try.html) locally without a userscript. The page language is independent of the controls.
 
 ## Restoring notes
 
