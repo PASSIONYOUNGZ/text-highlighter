@@ -43,6 +43,8 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile, sync_pl
     page.evaluate("getSelection().selectAllChildren(document.querySelector('strong'))")
     page.wait_for_timeout(450)
     cdp=browser.new_cdp_session(page)
+    assert any(n.get('name',{}).get('value')=='划词高亮'
+               for n in cdp.send('Accessibility.getFullAXTree')['nodes'])
     def click(label):
         nodes=cdp.send('Accessibility.getFullAXTree')['nodes']
         choices=[n for n in nodes if n.get('role',{}).get('value')=='button']

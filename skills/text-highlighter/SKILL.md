@@ -1,11 +1,11 @@
 ---
 name: text-highlighter
 metadata:
-  version: "1.0.4"
-description: 为新生成或已有的 HTML 阅读页加入划取高亮、笔记、星标和原文定位。Use when a user asks for selectable highlights, persistent reader notes or annotation tools in generated or existing HTML.
+  version: "1.0.5"
+description: 为新生成或已有的 HTML 阅读页加入划词高亮、笔记、星标和原文定位。Use when a user asks for selectable highlights, persistent reader notes or annotation tools in generated or existing HTML.
 ---
 
-# 划取高亮 · Text Highlighter
+# 划词高亮 · Text Highlighter
 
 1. 生成或保留完整的 UTF-8 HTML 阅读稿，正文使用普通可选择的 DOM 文本。仅对用户需要排除的控件区添加 `data-txhl-ignore`。保留现有排版和交互。
 2. 在本 Skill 目录执行下方命令，输入输出路径用绝对路径。每篇文档用独立、稳定的 ID，重生成同一篇沿用旧 ID。不要用每次都会变化的内容哈希或时间戳。

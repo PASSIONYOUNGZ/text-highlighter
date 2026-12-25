@@ -34,6 +34,7 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
             t.screenshot(path=str(Path(sys.argv[1])/(name+'.png')))
     def highlight(color):
         return t.evaluate("c=>[...(CSS.highlights.get('txhl-'+c)||[])].map(r=>r.toString())",color)
+    assert '划词高亮' in t.title() and ui('.trigger').inner_text()=='划词高亮'
     orig=t.locator('main').inner_html()
     rect=t.locator('main strong').bounding_box()
     x,y=rect['x'],rect['y']+6
@@ -184,6 +185,7 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     click('.actions .primary')
     assert len(stored())==6 and stored()[-1]['note']=='Draft must survive'
     t.goto((ROOT/'dist/try-en.html').as_uri())
+    assert 'Text Highlighter' in t.title()
     select('main strong')
     click('.bar [aria-label="Add note"]')
     ui('textarea').fill('Recall the question before rereading the page.')

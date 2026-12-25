@@ -11,14 +11,14 @@ sys.path.insert(0, str(SKILL/"scripts"))
 from embed import embed, runtime
 
 HEADER = """// ==UserScript==
-// @name         划取高亮
-// @name:zh-CN   划取高亮
+// @name         划词高亮
+// @name:zh-CN   划词高亮
 // @name:en      Text Highlighter
 // @namespace    https://github.com/PASSIONYOUNGZ/text-highlighter
-// @version      1.0.4
-// @description  划选文字高亮、写笔记和星标。按原文位置管理标注，重开页面自动恢复，支持本地备份。
-// @description:zh-CN 划选文字高亮、写笔记和星标。按原文位置管理标注，重开页面自动恢复，支持本地备份。
-// @description:en Highlight text, annotate and star passages, jump back to them and restore them on your next visit. Local backups included.
+// @version      1.0.5
+// @description  选中文字即可高亮、写笔记或设为星标。点击标注跳回原文，重开网页自动恢复，支持本地备份。
+// @description:zh-CN 选中文字即可高亮、写笔记或设为星标。点击标注跳回原文，重开网页自动恢复，支持本地备份。
+// @description:en Highlight text, take notes, and jump back to any passage. Restore highlights when you revisit a page and back them up locally.
 // @author       PASSIONYOUNGZ
 // @license      MIT
 // @match        https://*/*

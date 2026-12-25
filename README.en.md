@@ -1,8 +1,8 @@
 # Text Highlighter
 
-[中文](README.md) · [MIT](LICENSE) · [1.0.4](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.4)
+[中文](README.md) · [MIT](LICENSE) · [1.0.5](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.5)
 
-Select text, pick a color and save a thought. Return to a passage using the colored margin marks or the searchable list for that page.
+Highlight text, take notes, and jump back to any passage. Use the colored margin marks or search the list of highlights for that page.
 
 ![A highlighted passage with a note](docs/english.png)
 

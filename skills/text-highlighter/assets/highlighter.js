@@ -1,4 +1,4 @@
-// 划取高亮 · Text Highlighter v1.0.4 | MIT | PASSIONYOUNGZ
+// 划词高亮 · Text Highlighter v1.0.5 | MIT | PASSIONYOUNGZ
 // Shared runtime for generated reading pages and the userscript.
 (() => {
   'use strict';
@@ -835,7 +835,7 @@
       CSS.highlights.delete(name);
       if (groups[c].length) CSS.highlights.set(name,new Highlight(...groups[c]));
     }
-    count.textContent=marks.length || L('划取高亮','Highlights');
+    count.textContent=marks.length || L('划词高亮','Highlights');
     trigger.ariaDescription=L('本页 '+marks.length+' 条标注，'+marks.filter(m=>m.note).length+' 条笔记',marks.length+' highlights · '+marks.filter(m=>m.note).length+' notes');
     const order=Array.from(located.keys()).sort((a,b)=>located.get(a).pos-located.get(b).pos).join(',');
     if (!automatic || order!==lastList) render();
@@ -959,7 +959,7 @@
     window.addEventListener('hashchange',route);
     window.addEventListener('popstate',route);
     setInterval(route,800);
-    if (typeof GM_registerMenuCommand==='function') GM_registerMenuCommand('划取高亮 · Text Highlighter',overview);
+    if (typeof GM_registerMenuCommand==='function') GM_registerMenuCommand('划词高亮 · Text Highlighter',overview);
   }
   window.addEventListener('focus',()=>{
     route();

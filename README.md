@@ -1,12 +1,12 @@
-# 划取高亮 · Text Highlighter
+# 划词高亮 · Text Highlighter
 
-[English](README.en.md) · [MIT](LICENSE) · [1.0.4](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.4)
+[English](README.en.md) · [MIT](LICENSE) · [1.0.5](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.5)
 
 划选一句话，挑一种颜色，记下当时的想法。下次打开同一页，从右侧彩色刻度或标注清单回到那句话。
 
-![划取高亮的标注与笔记清单](docs/overview.png)
+![划词高亮的标注与笔记清单](docs/overview.png)
 
-从划取工具栏点「写笔记」或「编辑」，输入框会在选中文字附近打开。选区会保留预览，直接输入即可。按 Ctrl / Cmd + Enter 保存，按 Esc 取消。从清单编辑时，输入框留在清单位置。
+从划词工具栏点「写笔记」或「编辑」，输入框会在选中文字附近打开。选区会保留预览，直接输入即可。按 Ctrl / Cmd + Enter 保存，按 Esc 取消。从清单编辑时，输入框留在清单位置。
 
 ![在原文旁写笔记](docs/nearby.png)
 
@@ -16,7 +16,7 @@
 
 ## 常用颜色和星标
 
-默认有纯黄、浅绿和浅粉。点彩色加号，用取色器选色或输入六位十六进制色值，点「应用」。下次划取时，新颜色就排在默认三色后面。网页脚本在同一脚本管理器中跨站共用常用色。
+默认有纯黄、浅绿和浅粉。点彩色加号，用取色器选色或输入六位十六进制色值，点「应用」。下次划词时，新颜色就排在默认三色后面。网页脚本在同一脚本管理器中跨站共用常用色。
 
 再点加号可置顶、编辑或移除常用色，已经划过的文字保留原色。升级时会沿用上版记住的自定义色。
 
@@ -24,7 +24,7 @@
 
 悬停提示只保留「自定义颜色」和星标操作。点星形图标即可设为星标或取消星标。保存笔记后直接回到正文，存储失败时仍会提醒。
 
-![划取工具条和星标](docs/toolbar.png)
+![划词工具条和星标](docs/toolbar.png)
 
 在清单点「多选」，可逐条选择或全选当前搜索和筛选结果。可批量设为星标、取消星标、仅删除笔记或删除整条标注。仅删笔记会保留高亮和星标。删除前确认，误删后点「撤销」。
 
@@ -33,7 +33,7 @@
 ## 网页版
 
 1. 在浏览器中启用支持 GM 存储的用户脚本管理器，例如 Violentmonkey。确保管理器可以在目标网站运行。
-2. 在 [Greasy Fork 安装划取高亮](https://greasyfork.org/zh-CN/scripts/612856)，或将 [GitHub 版本](https://raw.githubusercontent.com/PASSIONYOUNGZ/text-highlighter/main/dist/text-highlighter.user.js) 导入管理器并保存。只安装一份即可。
+2. 在 [Greasy Fork 安装划词高亮](https://greasyfork.org/zh-CN/scripts/612856)，或将 [GitHub 版本](https://raw.githubusercontent.com/PASSIONYOUNGZ/text-highlighter/main/dist/text-highlighter.user.js) 导入管理器并保存。只安装一份即可。
 3. 刷新文章，选中文字。点色块高亮，点「写笔记」添加想法。点击已有高亮能换色、修改或删除。编辑时清空笔记再保存会保留高亮。
 
 右下角的数字是当前页标注数。按 **Alt + Shift + H** 打开清单，按原文顺序浏览、搜索摘录和笔记，或筛选星标。点击摘录即可定位。点 **EN / 中文** 切换语言。编辑时用 Ctrl / Cmd + Enter 保存。Esc 关闭工具。
@@ -50,7 +50,7 @@
 npx skills add PASSIONYOUNGZ/text-highlighter --skill text-highlighter
 ```
 
-安装后说「用 $text-highlighter 把这篇文章做成可离线划取、记笔记的单文件 HTML」。读者无需安装脚本。下载[中文试读](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/latest/download/try.html)或[英文试读](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/latest/download/try-en.html)后，用现代浏览器打开。工具界面默认跟随浏览器语言，试读正文语言独立。
+安装后说「用 $text-highlighter 把这篇文章做成可离线划词高亮、记笔记的单文件 HTML」。读者无需安装脚本。下载[中文试读](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/latest/download/try.html)或[英文试读](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/latest/download/try-en.html)后，用现代浏览器打开。工具界面默认跟随浏览器语言，试读正文语言独立。
 
 ## 找回笔记
 
