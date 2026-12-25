@@ -43,6 +43,9 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     t.mouse.up()
     ui('.bar').wait_for()
     shot('select')
+    if len(sys.argv)>1:
+        box=ui('.bar').bounding_box()
+        t.screenshot(path=str(Path(sys.argv[1])/'toolbar.png'),clip={'x':box['x']-40,'y':box['y']-20,'width':box['width']+80,'height':120})
     click('.bar [title="写笔记"]')
     click('.options .star')
     ui('textarea').fill('重读时先想一想，那张车票留下了什么？')
@@ -50,20 +53,49 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     assert len(stored())==1 and stored()[0]['star']
     assert highlight('sun')==[t.locator('main strong').inner_text()]
     assert orig==t.locator('main').inner_html()
-    click('header .close')
+    assert ui('.panel').is_hidden() and ui('.toast').is_hidden()
     t.reload()
     assert len(highlight('note'))==1 and len(highlight('sun'))==1
     select('main p',2)
-    click('.bar [title="薄荷高亮"]')
+    click('.bar [title="浅绿高亮"]')
     select('main p',4)
     click('.bar [title="写笔记"]')
-    click('.options [title="天蓝高亮"]')
+    assert ui('.options .swatch').count()==3
+    click('.options .custom')
+    ui('.options .hex').fill('#abad00')
+    ui('.options .hex').fill('#b0dafa')
+    click('.options .picker button')
     ui('textarea').fill('明天试一次，先复述再查原文。')
-    click('.editor .primary')
+    click('.actions .primary')
     t.reload()
     t.keyboard.press('Alt+Shift+h')
     assert ui('article').count()==3
+    assert len(highlight('rgb-b0dafa'))==1
     shot('overview')
+    click('.multi-toggle')
+    ui('.pick-row').first.click()
+    assert ui('.select-all input').evaluate('e=>e.indeterminate')
+    click('.select-all')
+    assert ui('.pick-row :checked').count()==3
+    shot('multi')
+    ui('.bulk').get_by_text('仅删笔记').click()
+    assert len(stored())==3 and not any(m['note'] for m in stored())
+    click('.toast button')
+    assert sum(bool(m['note']) for m in stored())==2
+    click('.multi-toggle')
+    ui('.pick-row').last.click()
+    ui('.bulk').get_by_text('加星').click()
+    assert sum(m['star'] for m in stored())==2
+    click('.toast button')
+    click('.multi-toggle')
+    click('.select-all')
+    ui('input[type=search]').fill('明天')
+    assert ui('.pick-row :checked').count()==1
+    click('.danger')
+    assert len(stored())==2
+    click('.toast button')
+    assert len(stored())==3
+    ui('input[type=search]').fill('')
     ui('input[type=search]').fill('明天')
     assert ui('article').count()==1
     ui('input[type=search]').fill('')
@@ -76,7 +108,9 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     click('.trigger')
     ui('.row').first.get_by_text('编辑').click()
     ui('textarea').fill('包含 </script><script>window.unsafe=true</script> 的文本')
-    click('.editor .primary')
+    click('.actions .primary')
+    assert ui('.panel').is_hidden()
+    click('.trigger')
     backup=download('备份','json')
     assert len(json.loads(backup.read_text(encoding='utf8'))['marks'])==3
     assert '明天试一次' in download('导出摘录','md').read_text(encoding='utf8')
@@ -105,7 +139,7 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     assert '修改' in highlight('sun')[0] and len(stored())==3
     t.evaluate("document.querySelector('main').innerHTML='<p>同一句话有两个位置</p><p>同一句话有两个位置</p>'")
     select('main p',1)
-    click('.bar [title="樱粉高亮"]')
+    click('.bar [title="浅粉高亮"]')
     assert t.evaluate("[...CSS.highlights.get('txhl-rose')][0].startContainer.parentElement===document.querySelectorAll('main p')[1]")
     t.evaluate("document.querySelector('main').innerHTML='<p>无关的开头</p><p>同一句话有两个位置</p><p>很长的中间段</p><p>同一句话有两个位置</p>'")
     t.wait_for_timeout(560)
@@ -115,7 +149,7 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     assert not highlight('rose')
     t.evaluate("document.querySelector('main').innerHTML='<p>跨越<strong>多个</strong>节点</p><p>新段落</p>'")
     t.evaluate("""()=>{let r=document.createRange(), a=document.querySelectorAll('main p');r.setStart(a[0].firstChild,0);r.setEnd(a[1].firstChild,2);getSelection().removeAllRanges();getSelection().addRange(r)}""")
-    click('.bar [title="薄荷高亮"]')
+    click('.bar [title="浅绿高亮"]')
     assert '跨越多个节点新段' in highlight('mint')
     t.goto(snapshot.as_uri())
     for width in (320,390,768,1024,1440):
@@ -143,13 +177,13 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     click('.language')
     assert ui('textarea').input_value()=='Draft must survive'
     click('.language')
-    click('.editor .primary')
+    click('.actions .primary')
     assert len(stored())==6 and stored()[-1]['note']=='Draft must survive'
     t.goto((ROOT/'dist/try-en.html').as_uri())
     select('main strong')
     click('.bar [title="Add note"]')
     ui('textarea').fill('Recall the question before rereading the page.')
-    click('.editor .primary')
+    click('.actions .primary')
     t.reload()
     click('.trigger')
     assert ui('.body').inner_text().startswith('Recall')
@@ -157,9 +191,41 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     t.set_viewport_size({'width':320,'height':680})
     assert ui('.panel').evaluate("e=>e.scrollWidth<=e.clientWidth")
     shot('english-mobile')
+    click('header .close')
+    select('main p',0)
+    click('.bar .custom')
+    assert ui('.bar .picker').evaluate("e=>e.getBoundingClientRect().right<=innerWidth")
+    ui('.bar .hex').fill('#bad')
+    assert ui('.bar .primary').first.is_disabled()
+    ui('.bar .hex').fill('#112233')
+    click('.bar .primary')
+    assert len(highlight('rgb-112233'))==1
+    t.reload()
+    assert len(highlight('rgb-112233'))==1
+    select('main p',0)
+    click('.bar .custom')
+    assert ui('.bar .hex').input_value()=='#112233'
+    t.keyboard.press('Escape')
+    click('.trigger')
+    click('.multi-toggle')
+    click('.select-all')
+    shot('multi-mobile')
+    click('.danger')
+    assert not highlight('rgb-112233') and not highlight('sun')
+    click('.toast button')
+    assert len(highlight('rgb-112233'))==1
     t.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw Error('unavailable')}})")
     t.goto(snapshot.as_uri())
     assert len(highlight('note'))==2 and ui('.warn').is_visible()
+    fresh=browser.new_context(locale='en-US',offline=True).new_page()
+    fresh.goto(demo)
+    assert fresh.locator('txhl-reader .trigger').inner_text()=='Highlights'
+    fresh.evaluate("""()=>{const key='txhl:1:doc:txhl-reading-demo';
+      localStorage.setItem(key, JSON.stringify({version:1,key,marks:[{id:'legacy-100',color:'sky',quote:'一个好问题能把人带回原来的现场',page:'previous',pos:0,left:'',right:'',star:true,note:'旧笔记',time:123}]}))}""")
+    fresh.reload()
+    assert fresh.evaluate("CSS.highlights.get('txhl-sky').size===1")
+    fresh.locator('txhl-reader .trigger').click()
+    assert fresh.locator('txhl-reader .body').inner_text()=='旧笔记'
     assert not errors, errors
     print('PASS offline, restore, notes, search, jump, colors, delete/undo, backup, HTML, DOM, repeats, widths')
     browser.close()

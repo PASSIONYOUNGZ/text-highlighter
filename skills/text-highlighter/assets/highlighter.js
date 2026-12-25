@@ -1,4 +1,4 @@
-// 划取高亮 · Text Highlighter v1.0.0 | MIT | PASSIONYOUNGZ
+// 划取高亮 · Text Highlighter v1.0.1 | MIT | PASSIONYOUNGZ
 // Shared runtime for generated reading pages and the userscript.
 (() => {
   'use strict';
@@ -14,8 +14,23 @@
   try { lang=user?GM_getValue(langKey,''):localStorage.getItem(langKey); } catch {}
   let zh=lang?lang==='zh':/^zh/i.test(navigator.language);
   const L=(cn,en)=>zh?cn:en;
-  const palette = {sun:'明黄', mint:'薄荷', rose:'樱粉', sky:'天蓝'};
-  const ink = {sun:'#ffe578', mint:'#98ebc4', rose:'#ffbbcf', sky:'#abd9ff'};
+  const palette = {sun:'纯黄', mint:'浅绿', rose:'浅粉'};
+  // sky remains readable for 1.0.0 highlights and backups.
+  const ink = {sun:'#ffff00', mint:'#ccebd5', rose:'#f9d4df', sky:'#abd9ff'};
+  const isHex=c=>typeof c==='string' && /^#[0-9a-f]{6}$/i.test(c);
+  const colorValue=c=>isHex(c)?c:ink[c];
+  const colorId=c=>isHex(c)?'rgb-'+c.slice(1).toLowerCase():c;
+  const customKey='txhl:custom';
+  let custom=ink.sky;
+  try {
+    const last=user?GM_getValue(customKey,''):localStorage.getItem(customKey);
+    if (isHex(last)) custom=last;
+  } catch {}
+  function foreground(hex) {
+    const [r,g,b]=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255)
+      .map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+    return r*.2126+g*.7152+b*.0722>.179?'#000':'#fff';
+  }
   const native = !!(globalThis.CSS?.highlights && globalThis.Highlight);
   const rangeNames = Object.keys(ink).concat(['note','focus']);
   const skip = 'input,textarea,select,option,button,script,noscript,style,template,svg,canvas,video,audio,iframe,[contenteditable]:not([contenteditable=false]),[role=textbox],[hidden],[inert],[aria-hidden=true],[data-txhl-ignore],txhl-reader';
@@ -39,7 +54,7 @@
   }
   const id = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2);
   const valid = m => m && typeof m.id==='string' && /^[a-z0-9-]{6,64}$/i.test(m.id) &&
-    Object.hasOwn(ink,m.color) && typeof m.color==='string' && typeof m.star==='boolean' &&
+    typeof m.color==='string' && (Object.hasOwn(ink,m.color) || isHex(m.color)) && typeof m.star==='boolean' &&
     typeof m.note==='string' && m.note.length<=6000 && typeof m.quote==='string' &&
     m.quote.length<=12000 && !!clean(m.quote) && typeof m.left==='string' && m.left.length<=48 &&
     typeof m.right==='string' && m.right.length<=48 && Number.isSafeInteger(m.pos) && m.pos>=0 &&
@@ -167,8 +182,17 @@
   }
   const sheet=element('style',document.head || document.documentElement);
   sheet.dataset.txhlStyle='';
-  sheet.textContent=Object.entries(ink).map(([c,v])=>'::highlight(txhl-'+c+'){background:'+v+';color:#172923}').join('\n')+
-    '::highlight(txhl-note){text-decoration:underline solid #08785f 2px}::highlight(txhl-focus){background:#153f35;color:white}';
+  let customNames=[];
+  function syncColors() {
+    const colors={...ink};
+    for(const m of marks) if (isHex(m.color)) colors[colorId(m.color)]=m.color;
+    const rules=Object.entries(colors).map(([c,v])=>'::highlight(txhl-'+c+'){background:'+v+';color:'+foreground(v)+'}').join('\n')+
+      '::highlight(txhl-note){text-decoration:underline solid currentColor 2px}::highlight(txhl-focus){background:#153f35;color:white}';
+    if (sheet.textContent!==rules) sheet.textContent=rules;
+    const next=Object.keys(colors).filter(c=>c.startsWith('rgb-'));
+    if (native) for(const c of customNames) if(!colors[c]) CSS.highlights.delete('txhl-'+c);
+    customNames=next;
+  }
   const style=element('style',shadow);
   style.textContent=__TXHL_CSS__;
   const app=element('div',shadow,'app');
@@ -186,12 +210,19 @@
   bar.role='group';
   bar.ariaLabel='划词批注';
   bar.hidden=true;
-  bar.addEventListener('mousedown',e=>e.preventDefault());
+  bar.addEventListener('mousedown',e=>{if(e.target.tagName!=='INPUT') e.preventDefault();});
   const panel=element('aside',app,'panel');
   panel.ariaLabel='本页标注';
   panel.hidden=true;
   const head=element('header',panel);
   const title=element('strong',head);
+  let multi=false;
+  const chosen=new Set();
+  const multiButton=button(head,'',()=>{
+    multi=!multi;
+    chosen.clear();
+    render();
+  },'multi-toggle');
   const switchLang=button(head,zh?'EN':'中文',()=>{
     zh=!zh;
     try {
@@ -208,6 +239,7 @@
   search.ariaLabel=search.placeholder;
   search.oninput=render;
   const tabs=element('div',browse,'tabs');
+  const bulk=element('div',browse,'bulk');
   const list=element('div',browse,'list');
   const foot=element('footer',browse);
   button(foot,'导出摘录',()=>download('md'));
@@ -241,7 +273,7 @@
   note.placeholder='记下你的想法…';
   note.ariaLabel='笔记内容';
   const actions=element('div',editor,'actions');
-  button(actions,'取消',()=>{ if (discard()) overview(); });
+  button(actions,'取消',close);
   button(actions,'保存笔记',()=>{if (draft) commit({...draft,note:note.value.trim()});},'primary');
   function translate() {
     app.lang=zh?'zh-CN':'en';
@@ -284,6 +316,8 @@
   function close() {
     if (!discard()) return;
     panel.hidden=true;
+    multi=false;
+    chosen.clear();
     hideBar();
     if (lastFocus?.isConnected) lastFocus.focus({preventScroll:true});
   }
@@ -291,6 +325,7 @@
     if (panel.hidden) lastFocus=shadow.activeElement || document.activeElement;
     hideBar();
     panel.hidden=false;
+    multiButton.hidden=editing;
     editor.hidden=!editing;
     browse.hidden=editing;
     getSelection()?.removeAllRanges();
@@ -298,16 +333,76 @@
   function overview() {
     if (!discard()) return;
     reconnect=null;
+    multi=false;
+    chosen.clear();
     openPanel(false);
     render();
     search.focus({preventScroll:true});
   }
+  function starButton(parent,m,toggle) {
+    const label=m.star?L('取消星标','Unstar'):L('加星','Star');
+    const b=button(parent,'',toggle,'star',label);
+    b.setAttribute('aria-pressed',String(m.star));
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('aria-hidden','true');
+    const path=document.createElementNS(ns,'path');
+    path.setAttribute('d','M11.1 3.2a1 1 0 0 1 1.8 0l2.52 5.11 5.64.82a1 1 0 0 1 .55 1.71l-4.08 3.98.96 5.62a1 1 0 0 1-1.45 1.05L12 18.84l-5.04 2.65a1 1 0 0 1-1.45-1.05l.96-5.62-4.08-3.98a1 1 0 0 1 .55-1.71l5.64-.82z');
+    svg.append(path);
+    b.append(svg);
+    if(parent===options) element('span',b,'',m.star?L('已加星','Starred'):label);
+    return b;
+  }
   function colors(parent,m,fn) {
     for (const [c,name] of Object.entries(palette)) {
-      const b=button(parent,'',()=>fn(c),'swatch',L(name+'高亮',({sun:'Yellow',mint:'Mint',rose:'Pink',sky:'Blue'})[c]+' highlight'));
+      const b=button(parent,'',()=>fn(c),'swatch',L(name+'高亮',({sun:'Yellow',mint:'Green',rose:'Pink'})[c]+' highlight'));
       b.style.setProperty('--ink',ink[c]);
       b.setAttribute('aria-pressed',m.color===c);
     }
+    const label=L('自定义颜色','Custom color');
+    const pick=button(parent,'',()=>{
+      const current=parent.querySelector('.picker');
+      if (current) { current.remove(); return; }
+      const box=element('div',parent,'picker');
+      const nativeInput=element('input',box,'color-input');
+      nativeInput.type='color';
+      nativeInput.ariaLabel=label;
+      const field=element('input',box,'hex');
+      field.ariaLabel=L('十六进制色值','Hex color');
+      field.maxLength=7;
+      field.spellcheck=false;
+      nativeInput.value=field.value=isHex(m.color)?m.color:custom;
+      const apply=button(box,L('应用','Apply'),()=>{
+        if(!isHex(nativeInput.value) || apply.disabled) return;
+        custom=nativeInput.value;
+        try {
+          if(user) GM_setValue(customKey,custom);
+          else localStorage.setItem(customKey,custom);
+        } catch {}
+        fn(custom);
+      },'primary');
+      field.oninput=()=>{
+        const value='#'+field.value.replace(/^#/,'');
+        apply.disabled=!isHex(value);
+        field.setAttribute('aria-invalid',apply.disabled);
+        if(!apply.disabled) nativeInput.value=value;
+      };
+      nativeInput.oninput=()=>{
+        field.value=nativeInput.value;
+        field.oninput();
+      };
+      field.onkeydown=e=>{ if(e.key==='Enter') apply.click(); };
+      if(parent===bar) {
+        bar.style.top=Math.max(6,Math.min(parseFloat(bar.style.top),innerHeight-bar.offsetHeight-8))+'px';
+        bar.style.left=Math.max(6,Math.min(parseFloat(bar.style.left),innerWidth-bar.offsetWidth-8))+'px';
+      }
+      field.focus({preventScroll:true});
+      field.select();
+    },'custom',label);
+    const other=m.color && !Object.hasOwn(palette,m.color);
+    pick.setAttribute('aria-pressed',!!other);
+    pick.style.setProperty('--custom',other?colorValue(m.color):custom);
   }
   function edit(m) {
     if (!discard()) return;
@@ -319,7 +414,8 @@
     function choices() {
       options.replaceChildren();
       colors(options,draft,c=>{ draft.color=c; choices(); });
-      button(options,draft.star?L('★ 已加星','★ Starred'):L('☆ 加星','☆ Star'),()=>{draft.star=!draft.star;choices();},'star');
+      starButton(options,draft,()=>{draft.star=!draft.star;choices();});
+      quote.style.setProperty('--ink',colorValue(draft.color));
     }
     choices();
     note.focus();
@@ -333,9 +429,8 @@
     draft=null;
     hideBar();
     getSelection()?.removeAllRanges();
-    if (!panel.hidden) { editor.hidden=true; browse.hidden=false; }
+    if (!panel.hidden && !editor.hidden) close();
     save();
-    if (!dirty) say(L('已保存到本机','Saved locally'));
   }
   function remove(m) {
     if (user && pageKey()!==key) { route(); return; }
@@ -346,6 +441,74 @@
     say(L('已删除标注','Highlight deleted'),()=>{
       if (key===source && !marks.some(x=>x.id===m.id)) { marks.push(m); save(); }
     });
+  }
+  function batchChange(mode) {
+    if (user && pageKey()!==key) { route(); return; }
+    const selected=marks.filter(m=>chosen.has(m.id));
+    if(!selected.length) return;
+    const notesOnly=mode==='notes';
+    const affected=notesOnly?selected.filter(m=>m.note):selected;
+    const n=affected.length;
+    if(!n) return;
+    const source=key;
+    const before=new Map(affected.map(m=>[m.id,m]));
+    const stamp=JSON.stringify(marks);
+    if(mode!=='star') {
+      const prompt=notesOnly?L('删除 '+n+' 条笔记？保留高亮和星标。','Remove '+n+' notes? Highlights and stars will stay.'):
+        L('删除 '+n+' 条标注及其笔记？','Delete '+n+' highlights and their notes?');
+      if(!confirm(prompt) || pageKey()!==source || JSON.stringify(marks)!==stamp) return;
+    }
+    const star=!selected.every(m=>m.star);
+    const changed=new Map();
+    marks=marks.flatMap(m=>{
+      if(!before.has(m.id)) return [m];
+      if(mode==='delete') return [];
+      const next=notesOnly?{...m,note:''}:{...m,star};
+      changed.set(m.id,next);
+      return [next];
+    });
+    chosen.clear();
+    multi=false;
+    save();
+    say(mode==='star'?L('已更新星标','Stars updated'):notesOnly?L('已删除笔记','Notes removed'):L('已删除标注','Highlights deleted'),()=>{
+      if(pageKey()!==source || key!==source) return;
+      if(mode==='delete') {
+        for(const m of affected) if(!marks.some(x=>x.id===m.id)) marks.push(m);
+      } else {
+        marks=marks.map(m=>changed.get(m.id)===m?before.get(m.id):m);
+      }
+      save();
+    });
+  }
+  function batchControls(result) {
+    multiButton.hidden=!marks.length && !multi;
+    multiButton.textContent=multi?L('完成','Done'):L('多选','Select');
+    multiButton.title=multiButton.ariaLabel=multiButton.textContent;
+    multiButton.setAttribute('aria-pressed',multi);
+    bulk.hidden=!multi;
+    foot.hidden=multi;
+    bulk.replaceChildren();
+    if(!multi) return;
+    const visible=new Set(result.map(m=>m.id));
+    for(const key of chosen) if(!visible.has(key)) chosen.delete(key);
+    const selected=result.filter(m=>chosen.has(m.id));
+    const label=element('label',bulk,'select-all');
+    const all=element('input',label);
+    all.type='checkbox';
+    all.checked=chosen.size>0 && chosen.size===result.length;
+    all.indeterminate=chosen.size>0 && !all.checked;
+    all.disabled=!result.length;
+    element('span',label,'',L('全选','Select all')+'  '+chosen.size+' / '+result.length);
+    all.onchange=()=>{
+      chosen.clear();
+      if(all.checked) result.forEach(m=>chosen.add(m.id));
+      render();
+      bulk.querySelector('input').focus({preventScroll:true});
+    };
+    const star=selected.length && selected.every(m=>m.star);
+    button(bulk,star?L('取消星标','Unstar'):L('加星','Star'),()=>batchChange('star')).disabled=!chosen.size;
+    button(bulk,L('仅删笔记','Clear notes'),()=>batchChange('notes'),'delete').disabled=!selected.some(m=>m.note);
+    button(bulk,L('删除标注','Delete'),()=>batchChange('delete'),'delete danger').disabled=!chosen.size;
   }
   function render() {
     if (panel.hidden || !editor.hidden) return;
@@ -361,19 +524,37 @@
     list.replaceChildren();
     const result=marks.filter(m=>checks[filter](m) && (m.quote+'\n'+m.note).toLowerCase().includes(q));
     result.sort((a,b)=>(located.get(a.id)?.pos ?? Infinity)-(located.get(b.id)?.pos ?? Infinity) || a.time-b.time);
+    batchControls(result);
     if (!result.length) {
       element('p',list,'empty',marks.length?L('没有符合条件的标注','No matching highlights'):L('选中一段文字，选择颜色或写笔记。','Select text to highlight it or add a note.'));
       if (marks.length) button(list,L('显示全部','Show all'),()=>{search.value='';filter='all';render();});
     }
     for (const m of result) {
       const item=element('article',list);
+      if(multi) {
+        const choice=element('label',item,'pick-row');
+        const checkbox=element('input',choice);
+        checkbox.type='checkbox';
+        checkbox.checked=chosen.has(m.id);
+        checkbox.ariaLabel=L('选择 ','Select ')+m.quote.slice(0,60);
+        checkbox.onchange=()=>{
+          if(checkbox.checked) chosen.add(m.id);
+          else chosen.delete(m.id);
+          batchControls(result);
+        };
+        const content=element('span',choice,'pick-content');
+        const snippet=element('span',content,'excerpt',m.quote);
+        snippet.style.setProperty('--ink',colorValue(m.color));
+        if(m.note) element('span',content,'body',m.note);
+        continue;
+      }
       const found=located.has(m.id);
       const link=button(item,m.quote,()=>found?jump(m):rebind(m),'excerpt',found?L('定位原文','Go to text'):L('重新选择原文','Select new text'));
-      link.style.setProperty('--ink',ink[m.color]);
+      link.style.setProperty('--ink',colorValue(m.color));
       if (m.note) element('p',item,'body',m.note);
       const row=element('div',item,'row');
       button(row,found?L('定位原文','Go to text'):L('重新定位','Reattach'),()=>found?jump(m):rebind(m),found?'jump':'lost');
-      button(row,m.star?'★':'☆',()=>commit({...m,star:!m.star}),'star',m.star?L('取消星标','Unstar'):L('加星','Star'));
+      starButton(row,m,()=>commit({...m,star:!m.star}));
       button(row,m.note?L('编辑','Edit'):L('写笔记','Add note'),()=>edit(m));
       button(row,L('删除','Delete'),()=>remove(m),'delete');
     }
@@ -415,8 +596,9 @@
       },'primary');
     } else {
       colors(bar,exists?m:{},c=>commit({...m,color:c}));
+      element('span',bar,'divider');
       button(bar,m.note?L('编辑','Edit'):L('写笔记','Add note'),()=>edit(m));
-      button(bar,m.star?'★':'☆',()=>commit({...m,star:!m.star}),'star',m.star?L('取消星标','Unstar'):L('加星','Star'));
+      starButton(bar,m,()=>commit({...m,star:!m.star}));
       if (exists) button(bar,L('删除','Delete'),()=>remove(m),'delete');
     }
     button(bar,'×',()=>{reconnect=null;hideBar();},'close',L('关闭划词工具','Close toolbar'));
@@ -426,6 +608,7 @@
     bar.style.top=Math.max(6,Math.min(innerHeight-height-6,rect.top>=height+12?rect.top-height-9:rect.bottom+9))+'px';
   }
   function selected() {
+    if (!bar.hidden && bar.querySelector('.picker')) return;
     if (dragging || document.activeElement?.matches('input,textarea,[contenteditable=true]')) return;
     if (document.activeElement===host && !panel.hidden && !editor.hidden) return;
     const s=getSelection();
@@ -450,13 +633,15 @@
       const rect=r.getClientRects()[0];
       if (!rect) continue;
       const b=button(rail,'',()=>jump(m),m.note?'tick marked':'tick',L('定位 · ','Go to · ')+m.quote.slice(0,32));
-      b.style.setProperty('--ink',ink[m.color]);
+      b.style.setProperty('--ink',colorValue(m.color));
       b.style.top=Math.min(98,Math.max(0,(rect.top+scrollY)/height*100))+'%';
     }
   }
   let lastList='';
   function paint(automatic=false) {
-    const groups=Object.fromEntries(rangeNames.map(k=>[k,[]]));
+    syncColors();
+    const names=rangeNames.concat(customNames);
+    const groups=Object.fromEntries(names.map(k=>[k,[]]));
     const idx=marks.length?index():null;
     located.clear();
     for (const m of marks) {
@@ -464,10 +649,10 @@
       if (!range) continue;
       const pos=position(idx.rows,range.startContainer,range.startOffset);
       located.set(m.id,{range,pos});
-      groups[m.color].push(range);
+      groups[colorId(m.color)].push(range);
       if (m.note) groups.note.push(range);
     }
-    if (native) for(const c of rangeNames) {
+    if (native) for(const c of names) {
       const name='txhl-'+c;
       CSS.highlights.delete(name);
       if (groups[c].length) CSS.highlights.set(name,new Highlight(...groups[c]));
@@ -517,6 +702,8 @@
     if (dirty) unsaved.set(key,marks);
     key=next;
     draft=reconnect=null;
+    chosen.clear();
+    multi=false;
     panel.hidden=toast.hidden=true;
     hideBar();
     search.value=note.value='';

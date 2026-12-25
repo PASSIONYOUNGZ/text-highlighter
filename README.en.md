@@ -1,10 +1,16 @@
 # Text Highlighter
 
-[中文](README.md) · [MIT](LICENSE) · [1.0.0](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.0)
+[中文](README.md) · [MIT](LICENSE) · [1.0.1](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.1)
 
 Select text, pick a color and save a thought. Return to a passage using the colored margin marks or the searchable list for that page.
 
 ![A highlighted passage with a note](docs/english.png)
+
+## Colors and multi-select
+
+Choose yellow, green or pink, or use the color wheel to pick a custom color or enter a six-digit hex value. The last custom color is remembered. Saving a note returns you to the page. Storage failures still show a warning.
+
+Choose **Select** in the panel to select individual entries or all current results. Star or unstar the selection, clear just the notes while keeping highlights, or delete entire entries. Deletion asks for confirmation and offers Undo.
 
 ## On the web
 

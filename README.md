@@ -1,10 +1,20 @@
 # 划取高亮 · Text Highlighter
 
-[English](README.en.md) · [MIT](LICENSE) · [1.0.0](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.0)
+[English](README.en.md) · [MIT](LICENSE) · [1.0.1](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.1)
 
 划选一句话，挑一种颜色，记下当时的想法。下次打开同一页，从右侧彩色刻度或标注清单回到那句话。
 
-![划取高亮的四色标注与笔记清单](docs/overview.png)
+![划取高亮的标注与笔记清单](docs/overview.png)
+
+## 三种默认色和自定义颜色
+
+纯黄、浅绿和浅粉可直接点击。彩色加号支持取色器和六位十六进制色值，记住上次使用的自定义颜色。保存笔记后直接回到正文，存储失败时仍会提醒。
+
+![划取工具条和星标](docs/toolbar.png)
+
+在清单点「多选」，可逐条选择或全选当前搜索和筛选结果。批量加星、取消星标、仅删除笔记或删除整条标注。仅删笔记会保留高亮和星标。删除前确认，误删后点「撤销」。
+
+![批量管理](docs/multi.png)
 
 ## 网页版
 

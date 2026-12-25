@@ -75,19 +75,44 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile, sync_pl
     click('Go to text')
     print('PASS userscript install, note, reload, SPA, language')
     if '--online' in sys.argv:
-        page.goto('https://developer.mozilla.org/en-US/docs/Web/API/Highlight',wait_until='domcontentloaded')
-        page.locator('txhl-reader').wait_for(state='attached')
-        page.locator('h1').scroll_into_view_if_needed()
-        page.wait_for_timeout(800)
-        page.evaluate("getSelection().selectAllChildren(document.querySelector('h1'))")
-        page.wait_for_timeout(500)
-        click('Mint highlight')
-        page.close()
-        page=browser.new_page()
-        page.goto('https://developer.mozilla.org/en-US/docs/Web/API/Highlight',wait_until='domcontentloaded')
-        page.wait_for_timeout(1400)
-        cdp=browser.new_cdp_session(page)
-        click('Page highlights')
-        click('Go to text')
-        print('PASS HTTPS close and reopen')
+        for i,url in enumerate([
+            'https://developer.mozilla.org/en-US/docs/Web/API/Highlight',
+            'https://zh.wikipedia.org/zh-cn/笔记',
+            'https://www.gutenberg.org/files/1342/1342-h/1342-h.htm',
+        ]):
+            marker='Reading sample '+str(i+1)
+            page.goto(url,wait_until='domcontentloaded',timeout=25000)
+            page.locator('txhl-reader').wait_for(state='attached')
+            page.wait_for_timeout(1000)
+            passage=page.locator('p').evaluate_all("""nodes=>nodes.findIndex(n=>n.getBoundingClientRect().height>0 && n.innerText.length>80 && !n.querySelector('button,input,script,style,[hidden],[aria-hidden=true]') && n.innerText.length<500)""")
+            assert passage>=0, url
+            paragraph=page.locator('p').nth(passage)
+            paragraph.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+            page.wait_for_timeout(750)
+            paragraph.evaluate('el=>getSelection().selectAllChildren(el)')
+            page.wait_for_timeout(500)
+            click('Add note')
+            click('Green highlight')
+            page.keyboard.insert_text(marker)
+            click('Save note')
+            page.wait_for_timeout(650)
+            def labels():
+                return [n.get('name',{}).get('value','') for n in cdp.send('Accessibility.getFullAXTree')['nodes']]
+            assert not any(x in ('Saved locally','All 1') for x in labels())
+            page.close()
+            page=browser.new_page()
+            cdp=browser.new_cdp_session(page)
+            page.goto(url,wait_until='domcontentloaded',timeout=25000)
+            page.locator('txhl-reader').wait_for(state='attached')
+            page.wait_for_timeout(1500)
+            click('Page highlights')
+            visible=labels()
+            assert marker in visible and 'Notes 1' in visible and 'Unplaced 0' in visible, url
+            if len(sys.argv)>3 and sys.argv[3]!='--online':
+                page.screenshot(path=Path(sys.argv[3]).with_name('sample-'+str(i)+'.png'))
+            click('Go to text')
+            page.wait_for_timeout(1800)
+            if len(sys.argv)>3 and sys.argv[3]!='--online':
+                page.screenshot(path=Path(sys.argv[3]).with_name('restore-'+str(i)+'.png'))
+            print('PASS close and reopen',url,marker,flush=True)
     browser.close()
