@@ -1,6 +1,6 @@
 # Text Highlighter
 
-[中文](README.md) · [MIT](LICENSE) · [1.0.1](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.1)
+[中文](README.md) · [MIT](LICENSE) · [1.0.2](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.2)
 
 Select text, pick a color and save a thought. Return to a passage using the colored margin marks or the searchable list for that page.
 
@@ -8,7 +8,9 @@ Select text, pick a color and save a thought. Return to a passage using the colo
 
 ## Colors and multi-select
 
-Choose yellow, green or pink, or use the color wheel to pick a custom color or enter a six-digit hex value. The last custom color is remembered. Saving a note returns you to the page. Storage failures still show a warning.
+Choose yellow, green or pink, or use the color wheel to pick a custom color or enter a six-digit hex value. Click **Apply** to add it to the toolbar after the three default colors. The userscript shares saved colors across sites in the same manager. Your last custom color carries over from 1.0.1.
+
+Reopen **Custom color** to move a color to the front, edit it or remove it. Earlier highlights keep their original colors. Only the color picker and star icons show tooltips. Saving a note returns you to the page. Storage failures still show a warning.
 
 Choose **Select** in the panel to select individual entries or all current results. Star or unstar the selection, clear just the notes while keeping highlights, or delete entire entries. Deletion asks for confirmation and offers Undo.
 

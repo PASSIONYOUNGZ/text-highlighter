@@ -1,4 +1,4 @@
-// 划取高亮 · Text Highlighter v1.0.1 | MIT | PASSIONYOUNGZ
+// 划取高亮 · Text Highlighter v1.0.2 | MIT | PASSIONYOUNGZ
 // Shared runtime for generated reading pages and the userscript.
 (() => {
   'use strict';
@@ -20,12 +20,33 @@
   const isHex=c=>typeof c==='string' && /^#[0-9a-f]{6}$/i.test(c);
   const colorValue=c=>isHex(c)?c:ink[c];
   const colorId=c=>isHex(c)?'rgb-'+c.slice(1).toLowerCase():c;
-  const customKey='txhl:custom';
-  let custom=ink.sky;
-  try {
-    const last=user?GM_getValue(customKey,''):localStorage.getItem(customKey);
-    if (isHex(last)) custom=last;
-  } catch {}
+  const savedKey='txhl:palette:v1';
+  const preference=(key)=>user?GM_getValue(key,''):localStorage.getItem(key);
+  const preset=c=>Object.keys(palette).find(key=>ink[key]===c);
+  let favorites=[], paletteLocal=false;
+  function readColors() {
+    if(paletteLocal) return;
+    try {
+      const saved=preference(savedKey);
+      // Migrate the last color from 1.0.1 only when no list exists yet.
+      const values=saved?JSON.parse(saved):[preference('txhl:custom')];
+      if(Array.isArray(values)) favorites=[...new Set(values.filter(isHex)
+        .map(c=>c.toLowerCase()).filter(c=>!preset(c)))];
+    } catch { /* Retain the current palette if storage is unavailable. */ }
+  }
+  function storeColors(values) {
+    favorites=[...new Set(values.filter(isHex).map(c=>c.toLowerCase()).filter(c=>!preset(c)))];
+    try {
+      const data=JSON.stringify(favorites);
+      if(user) GM_setValue(savedKey,data);
+      else localStorage.setItem(savedKey,data);
+      if(preference(savedKey)!==data) throw Error();
+      paletteLocal=false;
+    } catch {
+      paletteLocal=true;
+      say(L('常用色仅在本次打开期间有效','Colors saved for this session only'));
+    }
+  }
   function foreground(hex) {
     const [r,g,b]=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255)
       .map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
@@ -172,11 +193,10 @@
     parent.append(node);
     return node;
   }
-  function button(parent,label,fn,cls='',title=label) {
+  function button(parent,label,fn,cls='',name=label) {
     const b=element('button',parent,cls,label);
     b.type='button';
-    b.title=title;
-    b.setAttribute('aria-label',title);
+    b.setAttribute('aria-label',name);
     b.addEventListener('click',fn);
     return b;
   }
@@ -278,16 +298,16 @@
   function translate() {
     app.lang=zh?'zh-CN':'en';
     switchLang.textContent=zh?'EN':'中文';
-    switchLang.title=switchLang.ariaLabel=L('切换到英文','Switch to Chinese');
+    switchLang.ariaLabel=L('切换到英文','Switch to Chinese');
     bar.ariaLabel=L('划词批注','Highlight selection');
     panel.ariaLabel=L('本页标注','Page highlights');
     trigger.ariaLabel=L('打开本页标注','Page highlights')+' · Alt+Shift+H';
-    head.lastChild.title=head.lastChild.ariaLabel=L('关闭面板','Close panel');
+    head.lastChild.ariaLabel=L('关闭面板','Close panel');
     search.ariaLabel=search.placeholder=L('搜索原文或笔记','Search highlights and notes');
     note.placeholder=L('记下你的想法…','Add your thoughts…');
     note.ariaLabel=L('笔记内容','Note');
     function labels(node,labels) {
-      node.querySelectorAll('button').forEach((b,i)=>b.title=b.ariaLabel=b.textContent=labels[i]);
+      node.querySelectorAll('button').forEach((b,i)=>b.ariaLabel=b.textContent=labels[i]);
     }
     labels(foot,[L('导出摘录','Export MD'),L('备份','Backup'),L('导入','Import'),L('另存 HTML','Save HTML')]);
     labels(actions,[L('取消','Cancel'),L('保存笔记','Save note')]);
@@ -340,8 +360,9 @@
     search.focus({preventScroll:true});
   }
   function starButton(parent,m,toggle) {
-    const label=m.star?L('取消星标','Unstar'):L('加星','Star');
+    const label=m.star?L('取消星标','Unstar'):L('设为星标','Star');
     const b=button(parent,'',toggle,'star',label);
+    if(parent!==options) b.title=label;
     b.setAttribute('aria-pressed',String(m.star));
     const ns='http://www.w3.org/2000/svg';
     const svg=document.createElementNS(ns,'svg');
@@ -351,58 +372,132 @@
     path.setAttribute('d','M11.1 3.2a1 1 0 0 1 1.8 0l2.52 5.11 5.64.82a1 1 0 0 1 .55 1.71l-4.08 3.98.96 5.62a1 1 0 0 1-1.45 1.05L12 18.84l-5.04 2.65a1 1 0 0 1-1.45-1.05l.96-5.62-4.08-3.98a1 1 0 0 1 .55-1.71l5.64-.82z');
     svg.append(path);
     b.append(svg);
-    if(parent===options) element('span',b,'',m.star?L('已加星','Starred'):label);
+    if(parent===options) element('span',b,'',m.star?L('已设星标','Starred'):label);
     return b;
   }
   function colors(parent,m,fn) {
-    for (const [c,name] of Object.entries(palette)) {
-      const b=button(parent,'',()=>fn(c),'swatch',L(name+'高亮',({sun:'Yellow',mint:'Green',rose:'Pink'})[c]+' highlight'));
-      b.style.setProperty('--ink',ink[c]);
-      b.setAttribute('aria-pressed',m.color===c);
+    readColors();
+    const current=m.color?colorValue(m.color):null;
+    function swatch(container,color,name) {
+      const b=button(container,'',()=>fn(color),'swatch',name);
+      b.style.setProperty('--ink',colorValue(color));
+      b.setAttribute('aria-pressed',current===colorValue(color));
     }
+    for (const [c,name] of Object.entries(palette)) {
+      swatch(parent,c,L(name+'高亮',({sun:'Yellow',mint:'Green',rose:'Pink'})[c]+' highlight'));
+    }
+    const strip=element('div',parent,'favorites');
+    strip.role='group';
+    strip.ariaLabel=L('常用颜色','Saved colors');
     const label=L('自定义颜色','Custom color');
-    const pick=button(parent,'',()=>{
-      const current=parent.querySelector('.picker');
-      if (current) { current.remove(); return; }
+    const pick=button(parent,'',togglePicker,'custom',label);
+    pick.title=label;
+    pick.setAttribute('aria-expanded','false');
+    function redrawStrip() {
+      strip.replaceChildren();
+      strip.hidden=!favorites.length;
+      for(const c of favorites) swatch(strip,c,L('高亮 ','Highlight ')+c.toUpperCase());
+      strip.scrollLeft=0;
+      const other=current && !preset(current) && !favorites.includes(current);
+      pick.setAttribute('aria-pressed',!!other);
+      pick.style.setProperty('--custom',current || ink.sky);
+      const selected=strip.querySelector('[aria-pressed=true]');
+      if(selected && selected.offsetLeft>=strip.clientWidth) strip.scrollLeft=selected.offsetLeft;
+    }
+    redrawStrip();
+    function fit() {
+      if(parent!==bar) return;
+      bar.style.top=Math.max(6,Math.min(parseFloat(bar.style.top),innerHeight-bar.offsetHeight-8))+'px';
+      bar.style.left=Math.max(6,Math.min(parseFloat(bar.style.left),innerWidth-bar.offsetWidth-8))+'px';
+    }
+    function togglePicker() {
+      const open=parent.querySelector('.picker');
+      pick.setAttribute('aria-expanded',String(!open));
+      if(open) { open.remove(); pick.focus({preventScroll:true}); return; }
       const box=element('div',parent,'picker');
-      const nativeInput=element('input',box,'color-input');
+      const controls=element('div',box,'mix');
+      const nativeInput=element('input',controls,'color-input');
       nativeInput.type='color';
       nativeInput.ariaLabel=label;
-      const field=element('input',box,'hex');
+      const field=element('input',controls,'hex');
       field.ariaLabel=L('十六进制色值','Hex color');
       field.maxLength=7;
       field.spellcheck=false;
-      nativeInput.value=field.value=isHex(m.color)?m.color:custom;
-      const apply=button(box,L('应用','Apply'),()=>{
+      let editing=null;
+      const apply=button(controls,'',()=>{
         if(!isHex(nativeInput.value) || apply.disabled) return;
-        custom=nativeInput.value;
-        try {
-          if(user) GM_setValue(customKey,custom);
-          else localStorage.setItem(customKey,custom);
-        } catch {}
-        fn(custom);
+        const color=nativeInput.value.toLowerCase();
+        readColors();
+        if(editing) {
+          if(!favorites.includes(editing)) { reset(); drawList(); return; }
+          storeColors(favorites.map(c=>c===editing?color:c));
+          reset();
+          drawList();
+        } else {
+          if(!preset(color) && !favorites.includes(color)) storeColors([color,...favorites]);
+          fn(preset(color)||color);
+        }
       },'primary');
+      const cancel=button(controls,L('取消','Cancel'),()=>{reset();drawList();},'cancel');
+      const heading=element('div',box,'color-heading',L('常用颜色','Saved colors'));
+      const rows=element('div',box,'color-list');
+      function reset(target=null) {
+        editing=target;
+        field.value=nativeInput.value=target || (current && !preset(current)?current:favorites[0] || ink.sky);
+        apply.textContent=apply.ariaLabel=target?L('保存','Save'):L('应用','Apply');
+        cancel.hidden=!target;
+        field.oninput();
+      }
       field.oninput=()=>{
         const value='#'+field.value.replace(/^#/,'');
-        apply.disabled=!isHex(value);
+        const valid=isHex(value);
+        const duplicate=editing && valid && (preset(value.toLowerCase()) ||
+          (value.toLowerCase()!==editing && favorites.includes(value.toLowerCase())));
+        apply.disabled=!valid || !!duplicate;
         field.setAttribute('aria-invalid',apply.disabled);
-        if(!apply.disabled) nativeInput.value=value;
+        if(valid) nativeInput.value=value;
       };
       nativeInput.oninput=()=>{
         field.value=nativeInput.value;
         field.oninput();
       };
-      field.onkeydown=e=>{ if(e.key==='Enter') apply.click(); };
-      if(parent===bar) {
-        bar.style.top=Math.max(6,Math.min(parseFloat(bar.style.top),innerHeight-bar.offsetHeight-8))+'px';
-        bar.style.left=Math.max(6,Math.min(parseFloat(bar.style.left),innerWidth-bar.offsetWidth-8))+'px';
+      field.onkeydown=e=>{if(e.key==='Enter') apply.click();};
+      function drawList() {
+        redrawStrip();
+        rows.replaceChildren();
+        heading.hidden=rows.hidden=!favorites.length;
+        for(const c of favorites) {
+          const row=element('div',rows,'color-row');
+          row.classList.toggle('editing',editing===c);
+          const use=button(row,c.toUpperCase(),()=>fn(c),'use-color');
+          use.style.setProperty('--ink',c);
+          const pin=button(row,L('置顶','Pin first'),()=>{
+            readColors();
+            if(favorites.includes(c)) storeColors([c,...favorites]);
+            drawList();
+            rows.scrollTop=0;
+          },'to-front');
+          pin.disabled=favorites[0]===c;
+          button(row,L('编辑','Edit'),()=>{
+            reset(c);
+            drawList();
+            field.focus({preventScroll:true});
+            field.select();
+          },'change-color');
+          button(row,L('移除','Remove'),()=>{
+            readColors();
+            storeColors(favorites.filter(v=>v!==c));
+            if(editing===c || !editing) reset();
+            drawList();
+          },'delete remove-color');
+        }
+        fit();
       }
+      reset();
+      drawList();
       field.focus({preventScroll:true});
       field.select();
-    },'custom',label);
-    const other=m.color && !Object.hasOwn(palette,m.color);
-    pick.setAttribute('aria-pressed',!!other);
-    pick.style.setProperty('--custom',other?colorValue(m.color):custom);
+    }
   }
   function edit(m) {
     if (!discard()) return;
@@ -483,7 +578,7 @@
   function batchControls(result) {
     multiButton.hidden=!marks.length && !multi;
     multiButton.textContent=multi?L('完成','Done'):L('多选','Select');
-    multiButton.title=multiButton.ariaLabel=multiButton.textContent;
+    multiButton.ariaLabel=multiButton.textContent;
     multiButton.setAttribute('aria-pressed',multi);
     bulk.hidden=!multi;
     foot.hidden=multi;
@@ -506,7 +601,7 @@
       bulk.querySelector('input').focus({preventScroll:true});
     };
     const star=selected.length && selected.every(m=>m.star);
-    button(bulk,star?L('取消星标','Unstar'):L('加星','Star'),()=>batchChange('star')).disabled=!chosen.size;
+    button(bulk,star?L('取消星标','Unstar'):L('设为星标','Star'),()=>batchChange('star')).disabled=!chosen.size;
     button(bulk,L('仅删笔记','Clear notes'),()=>batchChange('notes'),'delete').disabled=!selected.some(m=>m.note);
     button(bulk,L('删除标注','Delete'),()=>batchChange('delete'),'delete danger').disabled=!chosen.size;
   }
@@ -658,7 +753,7 @@
       if (groups[c].length) CSS.highlights.set(name,new Highlight(...groups[c]));
     }
     count.textContent=marks.length || L('划取高亮','Highlights');
-    trigger.title=L('本页 '+marks.length+' 条标注，'+marks.filter(m=>m.note).length+' 条笔记',marks.length+' highlights · '+marks.filter(m=>m.note).length+' notes');
+    trigger.ariaDescription=L('本页 '+marks.length+' 条标注，'+marks.filter(m=>m.note).length+' 条笔记',marks.length+' highlights · '+marks.filter(m=>m.note).length+' notes');
     const order=Array.from(located.keys()).sort((a,b)=>located.get(a).pos-located.get(b).pos).join(',');
     if (!automatic || order!==lastList) render();
     lastList=order;

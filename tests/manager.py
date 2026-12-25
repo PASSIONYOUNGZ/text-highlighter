@@ -51,6 +51,11 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile, sync_pl
         quad=cdp.send('DOM.getBoxModel',{'backendNodeId':node['backendDOMNodeId']})['model']['border']
         page.mouse.click((quad[0]+quad[4])/2,(quad[1]+quad[5])/2)
         page.wait_for_timeout(350)
+    click('自定义颜色')
+    page.keyboard.insert_text('#bedcff')
+    click('应用')
+    page.evaluate("getSelection().selectAllChildren(document.querySelector('strong'))")
+    page.wait_for_timeout(500)
     click('写笔记')
     page.keyboard.insert_text('第一次测试')
     click('保存笔记')
@@ -91,8 +96,10 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile, sync_pl
             page.wait_for_timeout(750)
             paragraph.evaluate('el=>getSelection().selectAllChildren(el)')
             page.wait_for_timeout(500)
+            assert any(n.get('name',{}).get('value')=='Highlight #BEDCFF'
+                       for n in cdp.send('Accessibility.getFullAXTree')['nodes']), url
             click('Add note')
-            click('Green highlight')
+            click('Highlight #BEDCFF')
             page.keyboard.insert_text(marker)
             click('Save note')
             page.wait_for_timeout(650)
