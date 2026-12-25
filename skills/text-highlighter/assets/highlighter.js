@@ -1,4 +1,4 @@
-// 划取高亮 · Text Highlighter v1.0.3 | MIT | PASSIONYOUNGZ
+// 划取高亮 · Text Highlighter v1.0.4 | MIT | PASSIONYOUNGZ
 // Shared runtime for generated reading pages and the userscript.
 (() => {
   'use strict';
@@ -206,6 +206,7 @@
   function syncColors() {
     const colors={...ink};
     for(const m of marks) if (isHex(m.color)) colors[colorId(m.color)]=m.color;
+    if (noteAnchor && draft) colors.preview=colorValue(draft.color);
     const rules=Object.entries(colors).map(([c,v])=>'::highlight(txhl-'+c+'){background:'+v+';color:'+foreground(v)+'}').join('\n')+
       // Scale with the text and leave less room below the baseline on tightly set pages.
       '::highlight(txhl-note){text-decoration:underline solid #f27218 2px;'+
@@ -318,7 +319,7 @@
     if (draft) {
       const text=note.value, editing=draft;
       draft=null;
-      edit(editing);
+      edit(editing,noteAnchor);
       note.value=text;
     }
     warning();
@@ -335,6 +336,7 @@
   function discard() {
     if (draft && note.value!==draft.note && !confirm(L('放弃未保存的笔记？','Discard your unsaved note?'))) return false;
     draft=null;
+    clearAnchor();
     return true;
   }
   function close() {
@@ -503,10 +505,74 @@
       field.select();
     }
   }
-  function edit(m) {
+  // Only the selection toolbar opens a floating editor. Never store DOM ranges in marks.
+  let noteAnchor=null, positionFrame=0;
+  const viewport=window.visualViewport;
+  function clearAnchor() {
+    if (noteAnchor && native) CSS.highlights.delete('txhl-preview');
+    noteAnchor=null;
+    panel.classList.remove('near');
+  }
+  // Inline links and emphasis can split a single line into many small rectangles.
+  function lineCenter(rects,hit) {
+    let left=hit.left, right=hit.right;
+    const mid=hit.top+hit.height/2;
+    for (const r of rects) if (r.width && r.top<=mid && r.bottom>=mid && r.height<=hit.height*2) {
+      left=Math.min(left,r.left);
+      right=Math.max(right,r.right);
+    }
+    return (left+right)/2;
+  }
+  function placeEditor() {
+    if (!noteAnchor || panel.hidden) return;
+    const {range,line}=noteAnchor;
+    const left=(viewport?.offsetLeft || 0)+8, top=(viewport?.offsetTop || 0)+8;
+    const right=left+Math.min(document.documentElement.clientWidth,viewport?.width || innerWidth)-16;
+    const bottom=top+(viewport?.height || innerHeight)-16;
+    panel.style.setProperty('--room-x',Math.max(1,right-left)+'px');
+    panel.style.setProperty('--room-y',Math.max(1,bottom-top)+'px');
+    const {width,height}=panel.getBoundingClientRect();
+    const rects=range.getClientRects();
+    const visible=Array.from(rects).filter(r=>r.width && r.height && r.bottom>top && r.top<bottom && r.left<right && r.right>left);
+    if (visible.length) {
+      const hit=visible.includes(rects[line])?rects[line]:visible[0];
+      const box=range.getBoundingClientRect();
+      const gap=10, below=bottom-box.bottom-gap, above=box.top-top-gap;
+      let x=(noteAnchor.fromSelection?lineCenter(visible,hit):hit.left+hit.width/2)-width/2, y;
+      const canRight=right-box.right>=width+gap, canLeft=box.left-left>=width+gap;
+      const closerAbove=hit.top-box.top+80<box.bottom-hit.bottom;
+      if (below>=height && !(closerAbove && above>=height)) y=box.bottom+gap;
+      else if (above>=height) y=box.top-gap-height;
+      else if (canRight || canLeft) {
+        x=canRight && (!canLeft || box.right-hit.right<=hit.left-box.left)?box.right+gap:box.left-gap-width;
+        y=hit.top-height/2;
+      } else {
+        // A long passage may fill the screen. Keep the clicked line visible where possible.
+        y=below>=above?box.bottom+gap:box.top-gap-height;
+        if (Math.max(above,below)<0 || box.height>height)
+          y=bottom-hit.bottom>=hit.top-top?hit.bottom+gap:hit.top-gap-height;
+      }
+      noteAnchor.x=x;
+      noteAnchor.y=y;
+    }
+    panel.style.setProperty('--near-x',Math.max(left,Math.min(right-width,noteAnchor.x))+'px');
+    panel.style.setProperty('--near-y',Math.max(top,Math.min(bottom-height,noteAnchor.y))+'px');
+  }
+  function queuePosition() {
+    if (!noteAnchor || positionFrame) return;
+    positionFrame=requestAnimationFrame(()=>{positionFrame=0;placeEditor();});
+  }
+  new ResizeObserver(queuePosition).observe(panel);
+  viewport?.addEventListener('resize',queuePosition);
+  viewport?.addEventListener('scroll',queuePosition);
+  window.addEventListener('scroll',queuePosition,{capture:true,passive:true});
+  function edit(m,at=null) {
     if (!discard()) return;
     draft={...m};
     openPanel(true);
+    noteAnchor=at;
+    panel.classList.toggle('near',!!at);
+    editor.scrollTop=quote.scrollTop=0;
     title.textContent=m.note?L('编辑笔记','Edit note'):L('写笔记','Add note');
     quote.textContent=m.quote;
     note.value=m.note;
@@ -515,9 +581,16 @@
       colors(options,draft,c=>{ draft.color=c; choices(); });
       starButton(options,draft,()=>{draft.star=!draft.star;choices();});
       quote.style.setProperty('--ink',colorValue(draft.color));
+      if (at && native) {
+        syncColors();
+        const preview=new Highlight(at.range);
+        preview.priority=1;
+        CSS.highlights.set('txhl-preview',preview);
+      }
     }
     choices();
-    note.focus();
+    placeEditor();
+    note.focus({preventScroll:true});
   }
   function commit(m) {
     if (user && pageKey()!==key) { route(); return; }
@@ -683,7 +756,10 @@
     }
     say(m.note || L('已定位到原文','Highlight located'));
   }
-  function show(m,rect,exists) {
+  function show(m,range,exists,line=0) {
+    const rects=range.getClientRects();
+    const rect=rects[line] || range.getBoundingClientRect();
+    const center=exists?rect.left+rect.width/2:lineCenter(rects,rect);
     if (!panel.hidden && !editor.hidden) return;
     panel.hidden=true;
     bar.replaceChildren();
@@ -696,14 +772,16 @@
     } else {
       colors(bar,exists?m:{},c=>commit({...m,color:c}));
       element('span',bar,'divider');
-      button(bar,m.note?L('编辑','Edit'):L('写笔记','Add note'),()=>edit(m));
+      button(bar,m.note?L('编辑','Edit'):L('写笔记','Add note'),()=>edit(m,{
+        range:range.cloneRange(),line,fromSelection:!exists,x:rect.left,y:rect.bottom+10
+      }));
       starButton(bar,m,()=>commit({...m,star:!m.star}));
       if (exists) button(bar,L('删除','Delete'),()=>remove(m),'delete');
     }
     button(bar,'×',()=>{reconnect=null;hideBar();},'close',L('关闭划词工具','Close toolbar'));
     bar.hidden=false;
     const {width,height}=bar.getBoundingClientRect();
-    bar.style.left=Math.max(6,Math.min(innerWidth-width-6,rect.left+rect.width/2-width/2))+'px';
+    bar.style.left=Math.max(6,Math.min(innerWidth-width-6,center-width/2))+'px';
     bar.style.top=Math.max(6,Math.min(innerHeight-height-6,rect.top>=height+12?rect.top-height-9:rect.bottom+9))+'px';
   }
   function selected() {
@@ -721,7 +799,8 @@
       const previous=located.get(m.id)?.range;
       return previous && r.compareBoundaryPoints(0,previous)===0 && r.compareBoundaryPoints(2,previous)===0;
     });
-    show(old || {...a,id:id(),color:'sun',note:'',star:false,time:Date.now()},r.getClientRects()[0] || r.getBoundingClientRect(),!!old);
+    const line=Array.from(r.getClientRects()).findIndex(b=>b.width && b.bottom>0 && b.top<innerHeight);
+    show(old || {...a,id:id(),color:'sun',note:'',star:false,time:Date.now()},r,!!old,Math.max(0,line));
   }
   function ticks() {
     rail.replaceChildren();
@@ -801,6 +880,7 @@
     if (dirty) unsaved.set(key,marks);
     key=next;
     draft=reconnect=null;
+    clearAnchor();
     chosen.clear();
     multi=false;
     panel.hidden=toast.hidden=true;
@@ -849,8 +929,8 @@
     for (const m of [...marks].reverse()) {
       const r=located.get(m.id)?.range;
       if (!r) continue;
-      const hit=[...r.getClientRects()].find(b=>e.clientX>=b.left && e.clientX<=b.right && e.clientY>=b.top && e.clientY<=b.bottom);
-      if (hit) return show(m,hit,true);
+      const hit=[...r.getClientRects()].findIndex(b=>e.clientX>=b.left && e.clientX<=b.right && e.clientY>=b.top && e.clientY<=b.bottom);
+      if (hit>=0) return show(m,r,true,hit);
     }
   });
   document.addEventListener('keydown',e=>{
@@ -867,7 +947,7 @@
   };
   shadow.addEventListener('keydown',e=>{if(e.key!=='Escape') e.stopPropagation();});
   window.addEventListener('scroll',()=>{if (!bar.hidden) hideBar();},{passive:true});
-  window.addEventListener('resize',()=>{hideBar();refresh();});
+  window.addEventListener('resize',()=>{hideBar();queuePosition();refresh();});
   document.addEventListener('visibilitychange',()=>{if (!document.hidden) refresh();});
   document.addEventListener('load',e=>{if (e.target?.tagName==='IMG') refresh();},true);
   new MutationObserver(()=>{

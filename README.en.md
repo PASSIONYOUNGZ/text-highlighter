@@ -1,10 +1,12 @@
 # Text Highlighter
 
-[中文](README.md) · [MIT](LICENSE) · [1.0.3](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.3)
+[中文](README.md) · [MIT](LICENSE) · [1.0.4](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.4)
 
 Select text, pick a color and save a thought. Return to a passage using the colored margin marks or the searchable list for that page.
 
 ![A highlighted passage with a note](docs/english.png)
+
+Choose **Add note** or **Edit** in the selection toolbar to write beside the passage. The text stays highlighted as you type. Press Ctrl / Cmd + Enter to save or Esc to cancel. Edits opened from the list stay in the panel.
 
 A warm orange underline marks passages with notes. Its spacing and thickness adapt to the type size and line height. Clear the note to remove the line and keep the highlight.
 

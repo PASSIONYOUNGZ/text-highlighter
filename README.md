@@ -1,10 +1,14 @@
 # 划取高亮 · Text Highlighter
 
-[English](README.en.md) · [MIT](LICENSE) · [1.0.3](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.3)
+[English](README.en.md) · [MIT](LICENSE) · [1.0.4](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.4)
 
 划选一句话，挑一种颜色，记下当时的想法。下次打开同一页，从右侧彩色刻度或标注清单回到那句话。
 
 ![划取高亮的标注与笔记清单](docs/overview.png)
+
+从划取工具栏点「写笔记」或「编辑」，输入框会在选中文字附近打开。选区会保留预览，直接输入即可。按 Ctrl / Cmd + Enter 保存，按 Esc 取消。从清单编辑时，输入框留在清单位置。
+
+![在原文旁写笔记](docs/nearby.png)
 
 写过笔记的段落会多一条暖橙色下划线，间距和粗细随字号、行高调整。清空笔记后，橙线消失，原来的高亮保留。
 

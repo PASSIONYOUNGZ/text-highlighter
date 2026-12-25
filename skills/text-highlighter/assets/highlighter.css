@@ -115,3 +115,13 @@ textarea {width:100%;min-height:140px;resize:vertical}
 .app[lang=en] .tabs button,.app[lang=en] footer button {font-size:12px;padding-inline:6px}
 .app[lang=en] .row button{padding-inline:5px}
 header strong{font-size:18px;margin-right:auto}
+.panel.near {left:var(--near-x);top:var(--near-y);right:auto;bottom:auto;width:min(356px,var(--room-x));max-height:var(--room-y);border-radius:17px}
+.near header {padding:9px 9px 4px 16px;flex-shrink:0}
+.near header strong {font-size:16px}
+.near .editor {padding:0 16px 14px;overscroll-behavior:contain;scrollbar-width:thin}
+.near blockquote {margin:3px 0 6px;line-height:1.55;max-height:3.1em;padding-left:9px;scrollbar-width:thin}
+.near .options {margin:0 0 8px}
+.near textarea {display:block;min-height:64px;height:clamp(70px,13vh,108px);max-height:45vh}
+.near .actions {margin-top:10px;gap:8px}
+.near .actions button {padding-block:5px}
+@media(max-height:420px){.near blockquote{max-height:1.55em}.near .editor{padding-bottom:8px}.near header{padding-top:5px}}

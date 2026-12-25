@@ -98,7 +98,11 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile, sync_pl
             page.wait_for_timeout(500)
             assert any(n.get('name',{}).get('value')=='Highlight #BEDCFF'
                        for n in cdp.send('Accessibility.getFullAXTree')['nodes']), url
+            baseline=page.evaluate("scrollY")
             click('Add note')
+            assert abs(page.evaluate("scrollY")-baseline)<2, url
+            if len(sys.argv)>3 and sys.argv[3]!='--online':
+                page.screenshot(path=Path(sys.argv[3]).with_name('editor-'+str(i)+'.png'))
             click('Highlight #BEDCFF')
             page.keyboard.insert_text(marker)
             click('Save note')
