@@ -1,6 +1,6 @@
 # 划词高亮 · Text Highlighter
 
-[English](README.en.md) · [MIT](LICENSE) · [1.0.5](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.5)
+[English](README.en.md) · [MIT](LICENSE) · [1.0.6](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.6)
 
 划选一句话，挑一种颜色，记下当时的想法。下次打开同一页，从右侧彩色刻度或标注清单回到那句话。
 
@@ -36,7 +36,9 @@
 2. 在 [Greasy Fork 安装划词高亮](https://greasyfork.org/zh-CN/scripts/612856)，或将 [GitHub 版本](https://raw.githubusercontent.com/PASSIONYOUNGZ/text-highlighter/main/dist/text-highlighter.user.js) 导入管理器并保存。只安装一份即可。
 3. 刷新文章，选中文字。点色块高亮，点「写笔记」添加想法。点击已有高亮能换色、修改或删除。编辑时清空笔记再保存会保留高亮。
 
-右下角的数字是当前页标注数。按 **Alt + Shift + H** 打开清单，按原文顺序浏览、搜索摘录和笔记，或筛选星标。点击摘录即可定位。点 **EN / 中文** 切换语言。编辑时用 Ctrl / Cmd + Enter 保存。Esc 关闭工具。
+本页保存第一条笔记后，右下角会出现一个小笔记本。清空或删除最后一条笔记，图标就会消失。只高亮或设星标时，页面保持清爽。
+
+点击笔记本或随时按 **Alt + Shift + H** 打开清单，按原文顺序浏览、搜索摘录和笔记，或筛选星标。点击摘录即可定位。点 **EN / 中文** 切换语言。编辑时用 Ctrl / Cmd + Enter 保存。Esc 关闭工具。
 
 ## AI 生成的 HTML
 

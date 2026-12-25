@@ -34,7 +34,14 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
             t.screenshot(path=str(Path(sys.argv[1])/(name+'.png')))
     def highlight(color):
         return t.evaluate("c=>[...(CSS.highlights.get('txhl-'+c)||[])].map(r=>r.toString())",color)
-    assert '划词高亮' in t.title() and ui('.trigger').inner_text()=='划词高亮'
+    book=ui('.trigger')
+    assert '划词高亮' in t.title() and book.is_hidden()
+    assert book.inner_text()=='' and book.locator('svg').count()==1
+    assert book.get_attribute('aria-label').startswith('打开本页标注')
+    t.keyboard.press('Alt+Shift+h')
+    assert ui('.panel').is_visible() and book.is_hidden()
+    click('header .close')
+    shot('clean')
     orig=t.locator('main').inner_html()
     rect=t.locator('main strong').bounding_box()
     x,y=rect['x'],rect['y']+6
@@ -44,6 +51,7 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     t.mouse.up()
     ui('.bar').wait_for()
     assert ui('.bar [title]').evaluate_all("els=>els.map(e=>e.title)")==['自定义颜色','设为星标']
+    assert book.is_hidden()
     assert ui('.bar .swatch').count()==3
     shot('select')
     if len(sys.argv)>1:
@@ -52,13 +60,18 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     click('.bar [aria-label="写笔记"]')
     click('.options .star')
     ui('textarea').fill('重读时先想一想，那张车票留下了什么？')
+    assert book.is_hidden()
     t.keyboard.press('Control+Enter')
+    assert book.is_visible() and book.bounding_box()['width']==36
+    shot('notebook')
+    if len(sys.argv)>1:
+        t.screenshot(path=str(Path(sys.argv[1])/'icon.png'),clip={'x':1340,'y':802,'width':100,'height':98})
     assert len(stored())==1 and stored()[0]['star']
     assert highlight('sun')==[t.locator('main strong').inner_text()]
     assert orig==t.locator('main').inner_html()
     assert ui('.panel').is_hidden() and ui('.toast').is_hidden()
     t.reload()
-    assert len(highlight('note'))==1 and len(highlight('sun'))==1
+    assert book.is_visible() and len(highlight('note'))==1 and len(highlight('sun'))==1
     select('main p',2)
     click('.bar [aria-label="浅绿高亮"]')
     select('main p',4)
@@ -84,9 +97,9 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     assert ui('.pick-row :checked').count()==3
     shot('multi')
     ui('.bulk').get_by_text('仅删笔记').click()
-    assert len(stored())==3 and not any(m['note'] for m in stored())
+    assert book.is_hidden() and len(stored())==3 and not any(m['note'] for m in stored())
     click('.toast button')
-    assert sum(bool(m['note']) for m in stored())==2
+    assert book.is_visible() and sum(bool(m['note']) for m in stored())==2
     click('.multi-toggle')
     ui('.pick-row').last.click()
     ui('.bulk').get_by_text('设为星标').click()
@@ -185,7 +198,7 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     click('.actions .primary')
     assert len(stored())==6 and stored()[-1]['note']=='Draft must survive'
     t.goto((ROOT/'dist/try-en.html').as_uri())
-    assert 'Text Highlighter' in t.title()
+    assert 'Text Highlighter' in t.title() and book.is_hidden()
     select('main strong')
     click('.bar [aria-label="Add note"]')
     ui('textarea').fill('Recall the question before rereading the page.')
@@ -228,7 +241,7 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     click('.select-all')
     shot('multi-mobile')
     click('.danger')
-    assert not highlight('rgb-112233') and not highlight('sun')
+    assert book.is_hidden() and not highlight('rgb-112233') and not highlight('sun')
     click('.toast button')
     assert len(highlight('rgb-112233'))==1
     click('header .close')
@@ -281,7 +294,23 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     assert len(highlight('note'))==2 and ui('.warn').is_visible()
     fresh=browser.new_context(locale='en-US',offline=True).new_page()
     fresh.goto(demo)
-    assert fresh.locator('txhl-reader .trigger').inner_text()=='Highlights'
+    newbook=fresh.locator('txhl-reader .trigger')
+    assert newbook.is_hidden() and newbook.get_attribute('aria-label').startswith('Page highlights')
+    def select_fresh():
+        fresh.evaluate("getSelection().selectAllChildren(document.querySelector('main strong'))")
+        fresh.locator('txhl-reader .bar').wait_for()
+    select_fresh()
+    fresh.locator('txhl-reader .bar .star').click()
+    assert newbook.is_hidden()
+    select_fresh()
+    fresh.locator('txhl-reader .bar .swatch').first.click()
+    fresh.reload()
+    assert newbook.is_hidden()
+    select_fresh()
+    fresh.locator('txhl-reader .bar').get_by_text('Add note').click()
+    fresh.locator('txhl-reader textarea').fill('   ')
+    fresh.locator('txhl-reader .actions .primary').click()
+    assert newbook.is_hidden()
     fresh.evaluate("localStorage.setItem('txhl:custom','#9cc2ee')")
     fresh.reload()
     fresh.evaluate("getSelection().selectAllChildren(document.querySelector('main strong'))")

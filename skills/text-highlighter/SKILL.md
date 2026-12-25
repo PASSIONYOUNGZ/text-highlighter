@@ -1,7 +1,7 @@
 ---
 name: text-highlighter
 metadata:
-  version: "1.0.5"
+  version: "1.0.6"
 description: 为新生成或已有的 HTML 阅读页加入划词高亮、笔记、星标和原文定位。Use when a user asks for selectable highlights, persistent reader notes or annotation tools in generated or existing HTML.
 ---
 

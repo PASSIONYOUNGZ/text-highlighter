@@ -1,4 +1,4 @@
-// 划词高亮 · Text Highlighter v1.0.5 | MIT | PASSIONYOUNGZ
+// 划词高亮 · Text Highlighter v1.0.6 | MIT | PASSIONYOUNGZ
 // Shared runtime for generated reading pages and the userscript.
 (() => {
   'use strict';
@@ -225,8 +225,24 @@
   app.dir='ltr';
   const rail=element('div',app,'rail');
   const trigger=button(app,'',()=>panel.hidden ? overview() : close(),'trigger','打开本页标注 · Alt+Shift+H');
-  const emblem=element('span',trigger,'emblem');
-  const count=element('span',trigger);
+  trigger.hidden=true;
+  trigger.setAttribute('aria-keyshortcuts','Alt+Shift+H');
+  const notebook=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  notebook.setAttribute('viewBox','0 0 24 24');
+  notebook.setAttribute('aria-hidden','true');
+  for (const [fill,d] of [
+    ['currentColor','M6 1.5h12A3 3 0 0 1 21 4.5v16a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3v-15a3 3 0 0 1 3-3Z'],
+    ['#fffaf0','M6 18h13.3v2.8H6a1.4 1.4 0 0 1 0-2.8Z'],
+    ['#ffffff66','M6.5 2h1v14.4h-1Z'],
+    ['#ffd060','M14 1.5h4v8l-2-1.6-2 1.6Z'],
+    ['white','M10 11h8v1.4h-8Zm0 3h5v1.4h-5Z']
+  ]) {
+    const path=document.createElementNS(notebook.namespaceURI,'path');
+    path.setAttribute('fill',fill);
+    path.setAttribute('d',d);
+    notebook.append(path);
+  }
+  trigger.append(notebook);
   const toast=element('div',app,'toast');
   toast.role='status';
   toast.hidden=true;
@@ -835,8 +851,9 @@
       CSS.highlights.delete(name);
       if (groups[c].length) CSS.highlights.set(name,new Highlight(...groups[c]));
     }
-    count.textContent=marks.length || L('划词高亮','Highlights');
-    trigger.ariaDescription=L('本页 '+marks.length+' 条标注，'+marks.filter(m=>m.note).length+' 条笔记',marks.length+' highlights · '+marks.filter(m=>m.note).length+' notes');
+    const notes=marks.filter(m=>m.note.trim()).length;
+    trigger.hidden=notes===0;
+    trigger.ariaDescription=L('本页 '+marks.length+' 条标注，'+notes+' 条笔记',marks.length+' highlights · '+notes+' notes');
     const order=Array.from(located.keys()).sort((a,b)=>located.get(a).pos-located.get(b).pos).join(',');
     if (!automatic || order!==lastList) render();
     lastList=order;

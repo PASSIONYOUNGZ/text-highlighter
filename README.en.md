@@ -1,6 +1,6 @@
 # Text Highlighter
 
-[中文](README.md) · [MIT](LICENSE) · [1.0.5](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.5)
+[中文](README.md) · [MIT](LICENSE) · [1.0.6](https://github.com/PASSIONYOUNGZ/text-highlighter/releases/tag/v1.0.6)
 
 Highlight text, take notes, and jump back to any passage. Use the colored margin marks or search the list of highlights for that page.
 
@@ -22,7 +22,9 @@ Choose **Select** in the panel to select individual entries or all current resul
 
 Enable a userscript manager with GM storage such as Violentmonkey. Allow it to run on the sites you use. [Install on Greasy Fork](https://greasyfork.org/en/scripts/612856) or import the [GitHub build](https://raw.githubusercontent.com/PASSIONYOUNGZ/text-highlighter/main/dist/text-highlighter.user.js) into the manager. Install only one copy. Refresh the article and select a passage.
 
-Use the bottom corner button or **Alt + Shift + H** to browse in reading order, search quotes and notes, filter stars, and jump to a passage. Click a highlight to change its color or edit its note. Save an empty note to keep just the highlight. Ctrl / Cmd + Enter saves and Esc closes. The UI follows your browser language. Use **中文 / EN** to switch.
+The small notebook in the bottom right appears only on pages with saved notes. Clearing the last note hides it. Highlights and stars alone keep the corner empty.
+
+Click the notebook or press **Alt + Shift + H** at any time to browse in reading order, search quotes and notes, filter stars, and jump to a passage. Click a highlight to change its color or edit its note. Save an empty note to keep just the highlight. Ctrl / Cmd + Enter saves and Esc closes. The UI follows your browser language. Use **中文 / EN** to switch.
 
 ## In AI-generated HTML
 

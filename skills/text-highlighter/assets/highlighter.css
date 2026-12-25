@@ -8,9 +8,10 @@ button:hover {background:#edf4f0;color:#09593f}
 button:focus-visible,input:focus,textarea:focus {outline:2px solid #268c70;outline-offset:1px}
 .trigger,.bar,.panel,.toast,.warn,.tick{position:absolute;pointer-events:auto}
 .trigger,.panel,.bar {background:#fff;border:1px solid #102b2421;box-shadow:var(--shadow)}
-.trigger {right:18px;bottom:max(22px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;height:42px;border-radius:25px;padding:0 16px;line-height:1;color:#164a3d;font-variant-numeric:tabular-nums}
-.emblem {width:16px;height:17px;display:inline-block;border-bottom:4px solid #ffcc39;position:relative}
-.emblem:before {content:"";width:7px;height:13px;background:#146850;transform:rotate(36deg);display:block;position:absolute;bottom:1px;left:6px;border-radius:2px 2px 0 0}
+.trigger {right:16px;bottom:max(18px,env(safe-area-inset-bottom));display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:11px;color:#15634f;box-shadow:0 2px 8px #102b241a,0 1px 2px #102b2410}
+.trigger svg{width:24px;height:24px}
+.trigger:hover{color:#084f3e;background:#f4fbf7;border-color:#15634f50}
+@media(pointer:coarse){.trigger:after{content:'';position:absolute;inset:-4px}}
 .rail{position:absolute;right:0;top:3%;height:92%;width:14px}
 .tick {right:0;min-height:0;height:13px;width:18px;padding:0;border-radius:0;background:none}
 .tick:before {content:"";background:var(--ink);border:1px solid #102b2430;border-radius:4px 0 0 4px;height:5px;width:11px;position:absolute;right:0;top:3px}
@@ -109,7 +110,7 @@ textarea {width:100%;min-height:140px;resize:vertical}
 .actions {justify-content:flex-end;margin-top:12px;gap:12px}
 .primary {background:var(--green);color:white;padding:7px 15px}
 .primary:hover{background:#0c4537;color:white}
-@media(max-width:500px){.panel {left:6px;right:6px;top:auto;bottom:8px;width:auto;max-height:85dvh;border-radius:19px}.trigger{right:12px;bottom:18px}.tabs{padding-inline:10px}.tabs button{padding:4px 6px}input,textarea{font-size:16px}.rail{display:none}.bar button{padding-inline:6px}}
+@media(max-width:500px){.panel {left:6px;right:6px;top:auto;bottom:8px;width:auto;max-height:85dvh;border-radius:19px}.trigger{right:12px;bottom:max(16px,env(safe-area-inset-bottom))}.tabs{padding-inline:10px}.tabs button{padding:4px 6px}input,textarea{font-size:16px}.rail{display:none}.bar button{padding-inline:6px}}
 @media print {:host {display:none!important}}
 .language {margin-left:3px;color:#10634e;font-size:13px}
 .app[lang=en] .tabs button,.app[lang=en] footer button {font-size:12px;padding-inline:6px}

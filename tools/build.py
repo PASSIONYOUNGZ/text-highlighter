@@ -15,7 +15,7 @@ HEADER = """// ==UserScript==
 // @name:zh-CN   划词高亮
 // @name:en      Text Highlighter
 // @namespace    https://github.com/PASSIONYOUNGZ/text-highlighter
-// @version      1.0.5
+// @version      1.0.6
 // @description  选中文字即可高亮、写笔记或设为星标。点击标注跳回原文，重开网页自动恢复，支持本地备份。
 // @description:zh-CN 选中文字即可高亮、写笔记或设为星标。点击标注跳回原文，重开网页自动恢复，支持本地备份。
 // @description:en Highlight text, take notes, and jump back to any passage. Restore highlights when you revisit a page and back them up locally.

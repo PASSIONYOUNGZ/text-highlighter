@@ -17,6 +17,8 @@ The placement suite checks the floating editor against the selected range, inclu
 
 The Chrome pixel test compares ordinary highlights and notes at four widths, with mixed Chinese and Latin text. It checks for orange strokes, clearance below the ink and unchanged dark glyph pixels. Fonts and browser rendering can affect pixel measurements.
 
+The notebook stays hidden on fresh pages, plain highlights, stars and empty drafts. Tests cover saving, reloading, clearing notes, undo, navigation and keyboard access without a visible button.
+
 The reading suite checks saved color migration, deduplication, ordering, edits, removal, cross-site reuse, preservation of existing colors and tooltip labels. It also covers multi-select, filtered deletion, clearing notes, custom colors, quiet saves, browser language detection, selection, multi-node ranges, notes, stars, filtering, deletion and undo, changes to the page, repeated passages, reattachment, SPA navigation, local reloads, language changes, JSON, Markdown, an annotated HTML round trip and unavailable storage. Viewports include 320, 390, 768, 1024 and 1440 CSS pixels. The manager suite uses Violentmonkey 2.50.0. Actual mobile touch gestures and every manager/browser combination have not been tested.
 
 中文验收覆盖断网文件、真实脚本管理器安装和普通网页。窄屏通过桌面浏览器模拟，未逐一验证实体手机、其他脚本管理器与全部网站。

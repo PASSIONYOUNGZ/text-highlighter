@@ -43,8 +43,11 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile, sync_pl
     page.evaluate("getSelection().selectAllChildren(document.querySelector('strong'))")
     page.wait_for_timeout(450)
     cdp=browser.new_cdp_session(page)
-    assert any(n.get('name',{}).get('value')=='划词高亮'
-               for n in cdp.send('Accessibility.getFullAXTree')['nodes'])
+    def notebook_visible():
+        return any(n.get('role',{}).get('value')=='button' and
+                   n.get('name',{}).get('value','').startswith(('打开本页标注 ·','Page highlights ·'))
+                   for n in cdp.send('Accessibility.getFullAXTree')['nodes'])
+    assert not notebook_visible()
     def click(label):
         nodes=cdp.send('Accessibility.getFullAXTree')['nodes']
         choices=[n for n in nodes if n.get('role',{}).get('value')=='button']
@@ -56,11 +59,13 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile, sync_pl
     click('自定义颜色')
     page.keyboard.insert_text('#bedcff')
     click('应用')
+    assert not notebook_visible()
     page.evaluate("getSelection().selectAllChildren(document.querySelector('strong'))")
     page.wait_for_timeout(500)
     click('写笔记')
     page.keyboard.insert_text('第一次测试')
     click('保存笔记')
+    assert notebook_visible()
     page.wait_for_timeout(800)
     page.reload()
     page.wait_for_timeout(1200)
@@ -70,7 +75,9 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile, sync_pl
     click('定位原文')
     page.evaluate("history.pushState({},'', '/second?id=52')")
     page.wait_for_timeout(1000)
-    click('打开本页')
+    assert not notebook_visible()
+    page.keyboard.press('Alt+Shift+h')
+    page.wait_for_timeout(200)
     click('全部 0')
     page.go_back()
     page.wait_for_timeout(700)
@@ -101,6 +108,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile, sync_pl
             assert any(n.get('name',{}).get('value')=='Highlight #BEDCFF'
                        for n in cdp.send('Accessibility.getFullAXTree')['nodes']), url
             baseline=page.evaluate("scrollY")
+            assert not notebook_visible(),url
             click('Add note')
             assert abs(page.evaluate("scrollY")-baseline)<2, url
             if len(sys.argv)>3 and sys.argv[3]!='--online':
@@ -108,6 +116,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile, sync_pl
             click('Highlight #BEDCFF')
             page.keyboard.insert_text(marker)
             click('Save note')
+            assert notebook_visible(),url
             page.wait_for_timeout(650)
             def labels():
                 return [n.get('name',{}).get('value','') for n in cdp.send('Accessibility.getFullAXTree')['nodes']]
